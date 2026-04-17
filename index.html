@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROTARY-WING REFERENCE // Drone Builder's Bible</title>
+<meta name="description" content="Drone builder reference: frame sizing, motors, props, batteries, ESCs, ArduPilot/PX4 tuning, interactive calculators.">
+<meta property="og:title" content="ROTARY-WING REFERENCE // Drone Builder's Bible">
+<meta property="og:description" content="Drone builder reference: frame sizing, motors, props, batteries, ESCs, ArduPilot/PX4 tuning, interactive calculators.">
+<meta property="og:url" content="https://sanjaysparker27.github.io/drone-builders-bible/">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700;800&family=Archivo:wght@400;600;800;900&family=Archivo+Narrow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<!-- ============ TOP BAR ============ -->
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="topbar-brand">◣ RWR.DOC</span>
+    <span class="topbar-dot"></span>
+    <span>ROTARY-WING REFERENCE / v1.0 / 2026</span>
+  </div>
+  <div class="topbar-right">
+    <span>PRESS <kbd>CTRL+F</kbd> TO SEARCH</span>
+    <a href="https://github.com/SanjaySparker27/drone-builders-bible" target="_blank" rel="noopener">GITHUB →</a>
+  </div>
+</div>
+
+<!-- ============ NAV ============ -->
+<div class="nav" id="nav">
+  <a href="#intro">// INTRO</a>
+  <a href="#sizes">// 01 FRAME SIZES</a>
+  <a href="#props">// 02 PROPS</a>
+  <a href="#motors">// 03 MOTORS</a>
+  <a href="#battery">// 04 BATTERY</a>
+  <a href="#esc">// 05 ESC</a>
+  <a href="#calc">// 06 CALCULATORS</a>
+  <a href="#ardupilot">// 07 ARDUPILOT</a>
+  <a href="#px4">// 08 PX4</a>
+  <a href="#tuning">// 09 TUNING</a>
+  <a href="#troubleshoot">// 10 LOGS</a>
+</div>
+
+<!-- ============ HERO ============ -->
+<div class="hero">
+  <div class="hero-content">
+    <div class="ascii-header">
+    ╔══════════════════════════════════════════════════════════════╗
+    ║  MULTIROTOR · QUADROTOR · HEXAROTOR · OCTOROTOR · HEAVY-LIFT ║
+    ╚══════════════════════════════════════════════════════════════╝
+    </div>
+    <span class="hero-tag">SECTION 00 — OVERVIEW</span>
+    <h1>THE DRONE BUILDER'S <span>BIBLE</span></h1>
+    <p class="hero-sub">A complete, interactive reference for sizing, selecting, configuring, and tuning multirotor aircraft from 3-inch cine-whoops to 30-inch heavy-lift platforms. Covers both ArduPilot and PX4 autopilot stacks with live calculators and log-driven diagnostics.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><strong>11</strong> sections</div>
+      <div class="hero-meta-item"><strong>8</strong> live calculators</div>
+      <div class="hero-meta-item"><strong>3&quot; → 30&quot;</strong> prop coverage</div>
+      <div class="hero-meta-item"><strong>ArduPilot + PX4</strong> both stacks</div>
+      <div class="hero-meta-item"><strong>All values</strong> assume fresh LiPo unless stated</div>
+      <span class="hero-meta-item"><strong>v0.1.0</strong> RELEASE</span>
+    </div>
+  </div>
+</div>
+
+<main class="container">
+
+<!-- ============ INTRO ============ -->
+<section id="intro">
+  <div class="section-head">
+    <span class="section-num">§ 00</span>
+    <div>
+      <h2>How to use this document</h2>
+      <p>Every table, formula, and parameter below is a starting point — not a guarantee. Real aircraft behavior depends on frame stiffness, mass distribution, prop quality, ESC firmware, and a dozen variables no spreadsheet can model. Always start conservative, log everything, and iterate.</p>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="panel">
+      <div class="panel-head"><h3>Reading Convention</h3><span class="tag">CONV</span></div>
+      <p style="font-size: 13px; color: var(--ink-2);">Parameter names follow <span class="chip ardu">ArduPilot</span> convention by default. PX4 equivalents are listed in a dedicated section. Units: grams, millimeters, millimeters (prop pitch), volts, amps, minutes, meters.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Safety First</h3><span class="tag">SAFE</span></div>
+      <p style="font-size: 13px; color: var(--ink-2);">Before ANY first flight after config changes: remove props, bench-test motor direction, verify failsafes, check radio link quality on the ground from 50m away. More drones die to skipped checklists than bad tunes.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Start Conservative</h3><span class="tag">RULE</span></div>
+      <p style="font-size: 13px; color: var(--ink-2);">Set <kbd>MOT_THST_HOVER</kbd> LOW (0.15-0.20). Set <kbd>MOT_HOVER_LEARN</kbd> = 2 so firmware learns the real value. Starting high = rocket launch on first takeoff.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 01 FRAME SIZES ============ -->
+<section id="sizes">
+  <div class="section-head">
+    <span class="section-num">§ 01</span>
+    <div>
+      <h2>The Frame Size Matrix</h2>
+      <p>Frame size is measured as diagonal motor-to-motor distance (for X quads) or prop size (colloquial). These are not identical — a 5" prop typically lives on a 220mm frame. Use this as a starting point for all downstream decisions.</p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="frame-table">
+      <thead>
+        <tr>
+          <th>Prop / Frame</th>
+          <th>Typical AUW</th>
+          <th>Motor Stator</th>
+          <th>Kv Range (6S)</th>
+          <th>Battery</th>
+          <th>Use Case</th>
+          <th>Flight Time</th>
+          <th>Max Speed</th>
+          <th>Payload</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>3&quot; / 130mm</td>
+          <td>&lt;250g</td>
+          <td>1404-1606</td>
+          <td>3000-4500 (4S)</td>
+          <td>4S 650-850mAh</td>
+          <td>Cinewhoop / indoor</td>
+          <td class="good">4-6 min</td>
+          <td>80 km/h</td>
+          <td>30g (GoPro Nano)</td>
+        </tr>
+        <tr>
+          <td>4&quot; / 175mm</td>
+          <td>250-400g</td>
+          <td>1606-1806</td>
+          <td>2700-3600 (4S/6S)</td>
+          <td>4S 850-1300mAh</td>
+          <td>Freestyle / LR light</td>
+          <td class="good">5-8 min</td>
+          <td>130 km/h</td>
+          <td>50g</td>
+        </tr>
+        <tr>
+          <td>5&quot; / 220mm</td>
+          <td>400-700g</td>
+          <td>2207-2306</td>
+          <td>1800-2750 (4S/6S)</td>
+          <td>6S 1050-1300mAh</td>
+          <td>Racing / freestyle</td>
+          <td class="good">4-7 min</td>
+          <td>180+ km/h</td>
+          <td>100g</td>
+        </tr>
+        <tr>
+          <td>6&quot; / 250mm</td>
+          <td>500-900g</td>
+          <td>2306-2407</td>
+          <td>1700-2400 (6S)</td>
+          <td>6S 1300-1800mAh</td>
+          <td>Long-range FPV</td>
+          <td class="good">10-18 min</td>
+          <td>140 km/h</td>
+          <td>150g (HD cam)</td>
+        </tr>
+        <tr>
+          <td>7&quot; / 295mm</td>
+          <td>700-1100g</td>
+          <td>2806-2807</td>
+          <td>1300-1700 (6S)</td>
+          <td>6S 1800-3000mAh</td>
+          <td>Long-range / mapping</td>
+          <td class="good">15-30 min</td>
+          <td>130 km/h</td>
+          <td>250g</td>
+        </tr>
+        <tr>
+          <td>8&quot; / 360mm</td>
+          <td>900-1500g</td>
+          <td>2807-3115</td>
+          <td>1100-1500 (6S)</td>
+          <td>6S 3000-5000mAh</td>
+          <td>Heavy-LR / research</td>
+          <td class="good">25-40 min</td>
+          <td>110 km/h</td>
+          <td>400g</td>
+        </tr>
+        <tr>
+          <td>10&quot; / 450mm</td>
+          <td>1.5-2.5kg</td>
+          <td>3510-4108</td>
+          <td>380-700 (6S/12S)</td>
+          <td>6S-12S 6000-10000mAh</td>
+          <td>Cinema / survey</td>
+          <td class="good">25-40 min</td>
+          <td>80 km/h</td>
+          <td>800g</td>
+        </tr>
+        <tr>
+          <td>13-15&quot; / 650mm</td>
+          <td>2.5-5kg</td>
+          <td>4114-5008</td>
+          <td>300-500 (6S-12S)</td>
+          <td>6S-12S 10000-22000mAh</td>
+          <td>Pro cine / ag-spray light</td>
+          <td class="warn">30-50 min</td>
+          <td>60 km/h</td>
+          <td>2-3kg</td>
+        </tr>
+        <tr>
+          <td>17-18&quot; / 900mm</td>
+          <td>5-10kg</td>
+          <td>5010-6010</td>
+          <td>170-400 (12S)</td>
+          <td>12S 16000-30000mAh</td>
+          <td>Heavy-lift / delivery</td>
+          <td class="warn">30-60 min</td>
+          <td>50 km/h</td>
+          <td>5-8kg</td>
+        </tr>
+        <tr>
+          <td>22-30&quot; / 1200-1800mm</td>
+          <td>10-25kg+</td>
+          <td>6012-9225</td>
+          <td>70-180 (12S-24S)</td>
+          <td>12S-24S 22-44Ah</td>
+          <td>Agriculture / heavy-lift</td>
+          <td class="err">15-30 min</td>
+          <td>40 km/h</td>
+          <td>10-25kg</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout info">
+    <strong>Rule of Thumb: Thrust-to-Weight (TWR)</strong>
+    FPV freestyle: TWR ≥ 5:1 • Racing: ≥ 7:1 • Long-range cruising: 2.5-3:1 • Cinema/heavy-lift: 1.8-2.2:1 • Minimum safe (any aircraft): 1.8:1. Below 1.8:1 the drone cannot recover from descent-induced vortex ring state.
+  </div>
+</section>
+
+<!-- ============ 02 PROPS ============ -->
+<section id="props">
+  <div class="section-head">
+    <span class="section-num">§ 02</span>
+    <div>
+      <h2>Propeller Selection</h2>
+      <p>Props are the biggest efficiency lever in your build. Diameter × pitch × blade-count defines thrust envelope, efficiency, noise, and motor current draw.</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="panel">
+        <div class="panel-head"><h3>Prop Naming Decoded</h3><span class="tag">SPEC</span></div>
+        <p style="margin-bottom: 12px;">Example: <strong style="color: var(--accent-2);">5147-3</strong></p>
+        <ul class="mono-list">
+          <li><strong>51</strong> = 5.1" diameter</li>
+          <li><strong>47</strong> = 4.7" pitch (theoretical forward travel per rotation)</li>
+          <li><strong>-3</strong> = 3 blades</li>
+        </ul>
+        <hr>
+        <p style="font-size: 13px; color: var(--ink-2);">Alternate notation: <strong>5x4.3x3</strong> means same 5" diameter, 4.3" pitch, 3 blades. Pitch ratio = pitch/diameter; anything &gt;1.0 is a "speed" prop, &lt;0.7 is a "torque/thrust" prop.</p>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <div class="panel-head"><h3>Blade Count Trade-offs</h3><span class="tag">TRADE</span></div>
+        <table style="width:100%; font-size: 12px;">
+          <tr><td style="padding: 6px 0; color: var(--ink-3);">2-blade</td><td style="color: var(--ok);">Most efficient, quieter</td></tr>
+          <tr><td style="padding: 6px 0; color: var(--ink-3);">3-blade</td><td style="color: var(--accent-2);">Best compromise (default)</td></tr>
+          <tr><td style="padding: 6px 0; color: var(--ink-3);">4-blade</td><td style="color: var(--warn);">More grip, noisier, higher current</td></tr>
+          <tr><td style="padding: 6px 0; color: var(--ink-3);">5-blade+</td><td style="color: var(--err);">Specialty; worst efficiency</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="frame-table">
+      <thead>
+        <tr>
+          <th>Prop Size</th>
+          <th>Typical Pitch</th>
+          <th>Blade Count</th>
+          <th>Expected Thrust / Motor @ Hover</th>
+          <th>THST_EXPO</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>3&quot;</td><td>2.0-3.0</td><td>3-blade</td><td>90-160g</td><td>0.50</td><td>Use triblade for ducted cinewhoops</td></tr>
+        <tr><td>4&quot;</td><td>2.5-4.0</td><td>2-3 blade</td><td>180-280g</td><td>0.55</td><td>Transition size; test both blade counts</td></tr>
+        <tr><td>5&quot;</td><td>4.0-5.1</td><td>3-blade</td><td>300-500g</td><td>0.55</td><td>Most documented size; reference build</td></tr>
+        <tr><td>6&quot;</td><td>4.0-4.5</td><td>2-3 blade</td><td>450-650g</td><td>0.60</td><td>Biblade = LR efficiency king</td></tr>
+        <tr><td>7&quot;</td><td>3.5-4.3</td><td>2-3 blade</td><td>600-900g</td><td>0.62</td><td>Biblade preferred for range</td></tr>
+        <tr><td>8&quot;</td><td>3.5-4.5</td><td>2-3 blade</td><td>800-1200g</td><td>0.65</td><td>Heavy hauling territory</td></tr>
+        <tr><td>10&quot;</td><td>4.5-6.0</td><td>2-blade</td><td>1.2-1.8kg</td><td>0.68</td><td>Cine CF props; T-Motor/DJI standard</td></tr>
+        <tr><td>13-15&quot;</td><td>4.5-5.5</td><td>2-blade</td><td>2-4kg</td><td>0.72</td><td>Folding CF for portability</td></tr>
+        <tr><td>17-18&quot;</td><td>5.5-6.0</td><td>2-blade</td><td>4-7kg</td><td>0.74</td><td>Only CF/carbon-hybrid</td></tr>
+        <tr><td>22&quot;+</td><td>6.0-8.0</td><td>2-blade</td><td>8kg+</td><td>0.75</td><td>CF; bench-test mandatory</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <strong>Critical: Thrust Expo (MOT_THST_EXPO / MPC_THR_HOVER)</strong>
+    This parameter compensates for the non-linear relationship between throttle command and actual thrust. Motors deliver more %thrust-per-%throttle near hover than at low/high throttle. Wrong expo = oscillations at certain stick positions. Manufacturer data is usually wrong; use a thrust stand if possible, or interpolate from the table above.
+  </div>
+</section>
+
+<!-- ============ 03 MOTORS ============ -->
+<section id="motors">
+  <div class="section-head">
+    <span class="section-num">§ 03</span>
+    <div>
+      <h2>Motor Sizing & Kv</h2>
+      <p>Motor designation format: <strong>StatorDiameter-StatorHeight × Kv</strong>. A "2207-1750" motor has a 22mm stator diameter, 7mm stator height, and 1750 Kv (rpm per volt).</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-head"><h3>Stator Size Meaning</h3><span class="tag">SIZE</span></div>
+      <ul class="mono-list">
+        <li><strong>Larger diameter</strong> = more torque, better for larger props</li>
+        <li><strong>Taller stator</strong> = more torque output, more mass</li>
+        <li><strong>Wider stator + thinner wire</strong> = higher Kv</li>
+        <li><strong>Narrower stator + thicker wire</strong> = lower Kv, more efficient</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Battery Cell → Kv Rule</h3><span class="tag">MATCH</span></div>
+      <p style="font-size: 13px; color: var(--ink-2); margin-bottom: 10px;">Target ~same motor RPM across voltage changes. If 4S uses 2750Kv, 6S uses:</p>
+      <div class="code">Kv_6S = Kv_4S × (V_4S / V_6S)
+         = 2750 × (14.8 / 22.2)
+         = <span class="v">~1830 Kv</span></div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="frame-table">
+      <thead>
+        <tr>
+          <th>Motor Class</th>
+          <th>Stator Size</th>
+          <th>Typical Kv</th>
+          <th>Best Prop</th>
+          <th>Cell Count</th>
+          <th>Max Burst Current</th>
+          <th>Weight</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Micro/Cinewhoop</td><td>1404-1606</td><td>3000-4500</td><td>3"</td><td>4S</td><td>20-30A</td><td>5-10g</td></tr>
+        <tr><td>Sub-250g / 4"</td><td>1606-1806</td><td>2700-3600</td><td>3.5-4"</td><td>4S/6S</td><td>30-40A</td><td>10-18g</td></tr>
+        <tr><td>Race / 5"</td><td>2207-2306</td><td>1750-2750</td><td>5"</td><td>6S (4S legacy)</td><td>40-55A</td><td>28-35g</td></tr>
+        <tr><td>LR 6"</td><td>2306-2407</td><td>1700-2400</td><td>6"</td><td>6S</td><td>40-50A</td><td>32-40g</td></tr>
+        <tr><td>LR 7-8"</td><td>2806-3115</td><td>1100-1700</td><td>7-8"</td><td>6S</td><td>50-70A</td><td>55-90g</td></tr>
+        <tr><td>Cine / 10"</td><td>3510-4108</td><td>380-700</td><td>9-10"</td><td>6S-12S</td><td>35-50A cont.</td><td>80-180g</td></tr>
+        <tr><td>Heavy-lift / 13-18"</td><td>4114-6010</td><td>170-400</td><td>13-18"</td><td>12S</td><td>40-80A cont.</td><td>200-500g</td></tr>
+        <tr><td>Ag / 22"+</td><td>6012-9225</td><td>70-180</td><td>22-30"</td><td>12S-24S</td><td>60-120A cont.</td><td>500g-2kg</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout info">
+    <strong>Practical Kv Selection Formula</strong>
+    For efficient cruise: aim for hover at ~50% throttle, not 25% or 75%. Lower Kv (on bigger prop) = more efficient, longer flight. Higher Kv = punchier response, worse thermal performance. Rule: pick Kv such that <strong>motor_RPM_at_hover ≈ 0.4 × max_RPM</strong>.
+  </div>
+</section>
+
+<!-- ============ 04 BATTERY ============ -->
+<section id="battery">
+  <div class="section-head">
+    <span class="section-num">§ 04</span>
+    <div>
+      <h2>Battery Chemistry, Sizing, C-Rating</h2>
+      <p>Battery selection is where builds live or die. Get the capacity wrong = bricked build. Get the C-rating wrong = mid-air voltage sag crash.</p>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="panel">
+      <div class="panel-head"><h3>LiPo (Li-Po)</h3><span class="tag">STD</span></div>
+      <ul class="mono-list">
+        <li>3.7V nominal / 4.2V full / 3.3V min</li>
+        <li>High discharge C (80-150C) → FPV</li>
+        <li>Energy density: 150-200 Wh/kg</li>
+        <li>Lifespan: 150-300 cycles</li>
+        <li>Most used for FPV &amp; mid-size</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Li-ion</h3><span class="tag">LR</span></div>
+      <ul class="mono-list">
+        <li>3.6-3.7V nominal / 4.2V full</li>
+        <li>Low C (2-10C) → long-range only</li>
+        <li>Energy density: 230-290 Wh/kg</li>
+        <li>Lifespan: 500-1000 cycles</li>
+        <li>Molicel P42A, P45B, Samsung 50S</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Li-HV</h3><span class="tag">HV</span></div>
+      <ul class="mono-list">
+        <li>3.8V nominal / 4.35V full / 3.3V min</li>
+        <li>~5% more energy than standard LiPo</li>
+        <li>Needs HV-capable charger</li>
+        <li>Otherwise behaves like LiPo</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Understanding C-Rating</h3><span class="tag">FORMULA</span></div>
+    <div class="code">Max continuous current (A) = <span class="k">Capacity (Ah)</span> × <span class="v">C-Rating</span>
+Example: 1500mAh × 80C = <span class="v">120A continuous</span>
+
+<span class="c">// BUT: marketing C-ratings are often 2-3× inflated.
+// Real-world continuous = advertised C × ~0.4 to 0.6
+// Burst C = advertised × ~0.7</span></div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="frame-table">
+      <thead>
+        <tr>
+          <th>Prop Size</th>
+          <th>Recommended Chemistry</th>
+          <th>Typical Capacity</th>
+          <th>Cells (S)</th>
+          <th>Min C-Rating</th>
+          <th>Weight Range</th>
+          <th>Est. Flight Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>3"</td><td class="good">LiPo</td><td>450-850 mAh</td><td>3S-4S</td><td>70C</td><td>55-90g</td><td>4-6 min</td></tr>
+        <tr><td>4"</td><td class="good">LiPo</td><td>850-1300 mAh</td><td>4S-6S</td><td>70C</td><td>90-160g</td><td>5-8 min</td></tr>
+        <tr><td>5" freestyle</td><td class="good">LiPo</td><td>1050-1500 mAh</td><td>6S</td><td>75C</td><td>180-240g</td><td>4-7 min</td></tr>
+        <tr><td>6" LR</td><td class="warn">LiPo or Li-ion</td><td>1300-1800 mAh LP / 2500-4000 Li-ion</td><td>6S</td><td>40C LP / 2C Li-ion</td><td>200-400g</td><td>10-25 min</td></tr>
+        <tr><td>7" LR</td><td class="good">Li-ion</td><td>3000-5000 mAh</td><td>6S (2P-4P)</td><td>2-5C</td><td>400-650g</td><td>25-45 min</td></tr>
+        <tr><td>8" LR</td><td class="good">Li-ion</td><td>5000-8000 mAh</td><td>6S (4P-6P)</td><td>2-5C</td><td>600-1000g</td><td>30-60 min</td></tr>
+        <tr><td>10" cine</td><td class="warn">LiPo / Li-ion</td><td>6000-10000 mAh</td><td>6S-12S</td><td>25C+ LP</td><td>600-1500g</td><td>15-30 min</td></tr>
+        <tr><td>13-15"</td><td class="good">Li-ion / LiPo</td><td>10-22 Ah</td><td>6S-12S</td><td>15-25C</td><td>1.5-4kg</td><td>25-50 min</td></tr>
+        <tr><td>17"+ heavy</td><td class="good">Li-ion / LiPo TP</td><td>16-44 Ah</td><td>12S</td><td>15-25C</td><td>4-10kg</td><td>20-60 min</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <strong>The 50% Rule</strong>
+    Battery weight should be ~30-50% of AUW for optimal flight time. More = diminishing returns. Less = suboptimal energy density. On LR builds, plot flight time vs battery mass — the curve peaks and flattens around 40% of AUW.
+  </div>
+</section>
+
+<!-- ============ 05 ESC ============ -->
+<section id="esc">
+  <div class="section-head">
+    <span class="section-num">§ 05</span>
+    <div>
+      <h2>ESC Sizing & Protocols</h2>
+      <p>ESC continuous current rating must exceed motor continuous draw with comfortable margin. ESC protocol affects everything from latency to RPM telemetry.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-head"><h3>ESC Sizing Rule</h3><span class="tag">MARGIN</span></div>
+      <div class="code">ESC_A ≥ motor_max_burst_A × <span class="v">1.3</span>
+ESC_A ≥ 4 × motor_cont_A × <span class="v">1.2</span> <span class="c">// for 4in1</span>
+
+<span class="c">// Example: 2807 @ 50A burst
+// Min ESC: 50 × 1.3 = 65A
+// Use 70A or 80A 4in1</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Firmware Options</h3><span class="tag">FW</span></div>
+      <ul class="mono-list">
+        <li><strong>AM32</strong> (open source, preferred 2025+)</li>
+        <li><strong>BLHeli_32</strong> (legacy, closed, EoL)</li>
+        <li><strong>BLHeli_S</strong> (8-bit, budget boards only)</li>
+        <li><strong>Bluejay</strong> (open fork of BLHeli_S)</li>
+        <li><strong>SimonK</strong> (deprecated)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="frame-table">
+      <thead>
+        <tr>
+          <th>Protocol</th>
+          <th>Speed</th>
+          <th>Bidir Support</th>
+          <th>ESC Calibration?</th>
+          <th>Use When</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>PWM</td><td class="err">Slow (490Hz)</td><td>No</td><td>Yes</td><td>Legacy only</td></tr>
+        <tr><td>OneShot125</td><td class="warn">4kHz</td><td>No</td><td>Yes</td><td>Older boards</td></tr>
+        <tr><td>DShot150</td><td class="warn">Slow digital</td><td>Yes*</td><td>No</td><td>F1/F3 FC only</td></tr>
+        <tr><td>DShot300</td><td class="good">Medium digital</td><td>Yes</td><td>No</td><td class="good">SAFE DEFAULT for all modern builds</td></tr>
+        <tr><td>DShot600</td><td class="good">Fast digital</td><td>Yes</td><td>No</td><td>F7/H7 with short ESC wires</td></tr>
+        <tr><td>DShot1200</td><td class="warn">Fastest</td><td>Yes</td><td>No</td><td>Only H7+ with very short wires</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout ok">
+    <strong>Bidirectional DShot = RPM Telemetry</strong>
+    Enable <kbd>SERVO_BLH_BDMASK = 15</kbd> (ArduPilot) or DShot + ESC_RPM (PX4) to unlock RPM-based harmonic notch filters. This is the #1 modern tuning upgrade.
+  </div>
+</section>
+
+<!-- ============ 06 CALCULATORS ============ -->
+<section id="calc">
+  <div class="section-head">
+    <span class="section-num">§ 06</span>
+    <div>
+      <h2>Interactive Calculators</h2>
+      <p>Punch in your numbers. All math lives in the browser — no network requests, nothing is logged. Use this for quick back-of-napkin checks.</p>
+      <p>Also available as a Python library: <code>pip install drone-calc</code> — see repo README.</p>
+    </div>
+  </div>
+
+  <!-- CALC 1: Build Profiler -->
+  <div class="calc">
+    <div class="calc-head">
+      <h4>▸ 01 / Build Profiler</h4>
+      <span class="calc-type">AUW · TWR · HOVER</span>
+    </div>
+    <div class="presets">
+      <button class="preset-btn" onclick="loadPreset('cinewhoop')">3" CINEWHOOP</button>
+      <button class="preset-btn" onclick="loadPreset('5race')">5" RACE</button>
+      <button class="preset-btn" onclick="loadPreset('7lr')">7" LR</button>
+      <button class="preset-btn" onclick="loadPreset('8heavy')">8" HEAVY</button>
+      <button class="preset-btn" onclick="loadPreset('15cine')">15" CINEMA</button>
+    </div>
+    <div class="calc-inputs">
+      <div class="calc-field">
+        <label>Frame + FC + ESC + cam (g)</label>
+        <input type="number" id="b_frame" value="550">
+      </div>
+      <div class="calc-field">
+        <label>Motor weight each (g)</label>
+        <input type="number" id="b_motor" value="55">
+      </div>
+      <div class="calc-field">
+        <label>Number of motors</label>
+        <input type="number" id="b_motor_count" value="4">
+      </div>
+      <div class="calc-field">
+        <label>Battery weight (g)</label>
+        <input type="number" id="b_batt" value="710">
+      </div>
+      <div class="calc-field">
+        <label>Payload weight (g)</label>
+        <input type="number" id="b_payload" value="0">
+      </div>
+      <div class="calc-field">
+        <label>Thrust per motor @ max (g)</label>
+        <input type="number" id="b_thrust" value="1500">
+      </div>
+    </div>
+    <div class="calc-output">
+      <div class="calc-out-item">
+        <span class="lbl">Total AUW</span>
+        <span class="val" id="b_auw">-</span>
+        <span class="sub">grams</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">Thrust-to-Weight</span>
+        <span class="val cyan" id="b_twr">-</span>
+        <span class="sub" id="b_twr_verdict">—</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">Hover Thrust per motor</span>
+        <span class="val" id="b_hov_g">-</span>
+        <span class="sub">grams</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">MOT_THST_HOVER estimate</span>
+        <span class="val" id="b_hov_pct">-</span>
+        <span class="sub">(start with this value)</span>
+      </div>
+    </div>
+    <div class="calc-note">
+      Hover thrust % assumes a roughly quadratic thrust curve. The firmware's MOT_HOVER_LEARN will refine this after 30s of steady hover. Never trust your initial guess blindly — always enable learning.
+    </div>
+  </div>
+
+  <!-- CALC 2: Battery & Flight Time -->
+  <div class="calc">
+    <div class="calc-head">
+      <h4>▸ 02 / Flight Time &amp; Energy Budget</h4>
+      <span class="calc-type">CAPACITY · DISCHARGE · RANGE</span>
+    </div>
+    <div class="calc-inputs">
+      <div class="calc-field">
+        <label>Battery capacity (mAh)</label>
+        <input type="number" id="f_cap" value="5000">
+      </div>
+      <div class="calc-field">
+        <label>Cell count (S)</label>
+        <input type="number" id="f_cells" value="6">
+      </div>
+      <div class="calc-field">
+        <label>Usable % (safety margin)</label>
+        <input type="number" id="f_usable" value="80">
+      </div>
+      <div class="calc-field">
+        <label>Avg current at hover (A)</label>
+        <input type="number" id="f_hover_a" value="15">
+      </div>
+      <div class="calc-field">
+        <label>Cruise speed (m/s, 0 = hover)</label>
+        <input type="number" id="f_speed" value="15">
+      </div>
+    </div>
+    <div class="calc-output">
+      <div class="calc-out-item">
+        <span class="lbl">Pack energy</span>
+        <span class="val" id="f_wh">-</span>
+        <span class="sub">Wh</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">Hover endurance</span>
+        <span class="val cyan" id="f_hover_min">-</span>
+        <span class="sub">minutes</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">Cruise endurance</span>
+        <span class="val" id="f_cruise_min">-</span>
+        <span class="sub" id="f_cruise_sub">—</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">Estimated range</span>
+        <span class="val" id="f_range">-</span>
+        <span class="sub">km (one-way)</span>
+      </div>
+    </div>
+    <div class="calc-note">
+      Cruise current typically 0.5-0.7× hover current at best-L/D airspeed (~8-15 m/s for small drones). Range halves on round-trip mission planning. Always reserve 25-30% capacity for descent + loiter + safety.
+    </div>
+  </div>
+
+  <!-- CALC 3: ESC & Wire Sizing -->
+  <div class="calc">
+    <div class="calc-head">
+      <h4>▸ 03 / ESC &amp; Wire Sizing</h4>
+      <span class="calc-type">CURRENT · AWG · VOLTAGE DROP</span>
+    </div>
+    <div class="calc-inputs">
+      <div class="calc-field">
+        <label>Motor max burst current (A)</label>
+        <input type="number" id="e_motor_a" value="50">
+      </div>
+      <div class="calc-field">
+        <label>Number of motors</label>
+        <input type="number" id="e_count" value="4">
+      </div>
+      <div class="calc-field">
+        <label>Main battery wire length (mm)</label>
+        <input type="number" id="e_wire_len" value="120">
+      </div>
+      <div class="calc-field">
+        <label>Battery voltage (nominal V)</label>
+        <input type="number" id="e_volts" value="22.2">
+      </div>
+    </div>
+    <div class="calc-output">
+      <div class="calc-out-item">
+        <span class="lbl">Min 4in1 ESC rating</span>
+        <span class="val" id="e_esc_4in1">-</span>
+        <span class="sub">A (with 30% margin)</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">Min individual ESC</span>
+        <span class="val cyan" id="e_esc_single">-</span>
+        <span class="sub">A each</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">Recommended AWG</span>
+        <span class="val" id="e_awg">-</span>
+        <span class="sub">main battery wire</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">Peak power draw</span>
+        <span class="val" id="e_power">-</span>
+        <span class="sub">W at WOT</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALC 4: Gyro Filter Frequencies -->
+  <div class="calc">
+    <div class="calc-head">
+      <h4>▸ 04 / Gyro Filter &amp; Notch Starting Points</h4>
+      <span class="calc-type">INS_GYRO_FILTER · HNTCH</span>
+    </div>
+    <div class="calc-inputs">
+      <div class="calc-field">
+        <label>Prop size (inches)</label>
+        <input type="number" id="g_prop" value="7">
+      </div>
+      <div class="calc-field">
+        <label>Motor Kv</label>
+        <input type="number" id="g_kv" value="1400">
+      </div>
+      <div class="calc-field">
+        <label>Battery voltage at hover (V)</label>
+        <input type="number" id="g_v" value="23.4">
+      </div>
+      <div class="calc-field">
+        <label>Hover throttle (%)</label>
+        <input type="number" id="g_hover" value="25">
+      </div>
+    </div>
+    <div class="calc-output">
+      <div class="calc-out-item">
+        <span class="lbl">Motor hover RPM</span>
+        <span class="val" id="g_rpm">-</span>
+        <span class="sub">approx</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">Hover fund. freq</span>
+        <span class="val cyan" id="g_freq">-</span>
+        <span class="sub">Hz (1st harmonic)</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">INS_GYRO_FILTER</span>
+        <span class="val" id="g_gyro">-</span>
+        <span class="sub">Hz (low-pass)</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">INS_HNTCH_BW</span>
+        <span class="val" id="g_bw">-</span>
+        <span class="sub">Hz</span>
+      </div>
+    </div>
+    <div class="calc-note">
+      These are STARTING values. After first hover flight, feed the <code>.bin</code> log into the <a href="https://firmware.ardupilot.org/Tools/WebTools/FilterReview/" target="_blank" style="color: var(--cyan);">ArduPilot Filter Review Tool</a> and refine. Target noise levels: below −50 dBFS on gyro post-filter.
+    </div>
+  </div>
+
+  <!-- CALC 5: PID Scale Estimator -->
+  <div class="calc">
+    <div class="calc-head">
+      <h4>▸ 05 / Initial PID Scaling</h4>
+      <span class="calc-type">ATC_RAT_* START VALUES</span>
+    </div>
+    <div class="calc-inputs">
+      <div class="calc-field">
+        <label>Prop size (inches)</label>
+        <input type="number" id="p_prop" value="7">
+      </div>
+      <div class="calc-field">
+        <label>AUW (grams)</label>
+        <input type="number" id="p_auw" value="1260">
+      </div>
+    </div>
+    <div class="calc-output">
+      <div class="calc-out-item">
+        <span class="lbl">ATC_RAT_RLL_P / PIT_P</span>
+        <span class="val cyan" id="p_rp">-</span>
+        <span class="sub">start value</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">ATC_RAT_RLL_I / PIT_I</span>
+        <span class="val" id="p_ri">-</span>
+        <span class="sub">= P</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">ATC_RAT_RLL_D / PIT_D</span>
+        <span class="val" id="p_rd">-</span>
+        <span class="sub">start value</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">ATC_ANG_RLL_P / PIT_P</span>
+        <span class="val" id="p_ap">-</span>
+        <span class="sub">start value</span>
+      </div>
+    </div>
+    <div class="calc-note">
+      These scale defaults by prop size (smaller = lower gains) and AUW (heavier = slower response ⇒ lower gains). Do a first hover in Stabilize with <strong>ATC_THR_MIX_MAN = 0.1</strong>, then run Quicktune or AutoTune.
+    </div>
+  </div>
+
+  <!-- CALC 6: Cell Voltage Calculator -->
+  <div class="calc">
+    <div class="calc-head">
+      <h4>▸ 06 / Cell Voltage States</h4>
+      <span class="calc-type">BATT_* LIMIT CALC</span>
+    </div>
+    <div class="calc-inputs">
+      <div class="calc-field">
+        <label>Chemistry</label>
+        <select id="c_chem">
+          <option value="lipo">LiPo (4.2/3.3V)</option>
+          <option value="lihv">Li-HV (4.35/3.3V)</option>
+          <option value="liion">Li-ion (4.2/2.8V)</option>
+        </select>
+      </div>
+      <div class="calc-field">
+        <label>Cell count (S)</label>
+        <input type="number" id="c_cells" value="6">
+      </div>
+      <div class="calc-field">
+        <label>Parallel groups (P)</label>
+        <input type="number" id="c_p" value="1">
+      </div>
+      <div class="calc-field">
+        <label>Cell capacity (mAh each)</label>
+        <input type="number" id="c_cell_cap" value="5000">
+      </div>
+    </div>
+    <div class="calc-output">
+      <div class="calc-out-item">
+        <span class="lbl">MOT_BAT_VOLT_MAX</span>
+        <span class="val" id="c_max">-</span>
+        <span class="sub">V (full charge)</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">BATT_LOW_VOLT</span>
+        <span class="val" id="c_low">-</span>
+        <span class="sub">V (land warning)</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">BATT_CRT_VOLT</span>
+        <span class="val err" id="c_crit">-</span>
+        <span class="sub">V (auto-land)</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">BATT_CAPACITY</span>
+        <span class="val cyan" id="c_cap_total">-</span>
+        <span class="sub">mAh total</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALC 7: Mission Planner Height/Range -->
+  <div class="calc">
+    <div class="calc-head">
+      <h4>▸ 07 / Radio Range &amp; Altitude Planning</h4>
+      <span class="calc-type">RF MARGIN · FRESNEL · REGULATORY</span>
+    </div>
+    <div class="calc-inputs">
+      <div class="calc-field">
+        <label>Radio TX power (mW)</label>
+        <input type="number" id="r_tx" value="1000">
+      </div>
+      <div class="calc-field">
+        <label>RX sensitivity (dBm)</label>
+        <input type="number" id="r_rx" value="-108">
+      </div>
+      <div class="calc-field">
+        <label>Frequency (MHz)</label>
+        <select id="r_freq">
+          <option value="915">915 MHz</option>
+          <option value="868">868 MHz</option>
+          <option value="2400">2.4 GHz</option>
+          <option value="5800">5.8 GHz</option>
+        </select>
+      </div>
+      <div class="calc-field">
+        <label>Antenna gain total (dBi)</label>
+        <input type="number" id="r_ant" value="4">
+      </div>
+    </div>
+    <div class="calc-output">
+      <div class="calc-out-item">
+        <span class="lbl">Theoretical max range</span>
+        <span class="val cyan" id="r_range">-</span>
+        <span class="sub">km (LOS, no margin)</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">Safe operating range</span>
+        <span class="val" id="r_safe">-</span>
+        <span class="sub">km (with 20dB margin)</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">Min altitude at max range</span>
+        <span class="val" id="r_alt">-</span>
+        <span class="sub">m (Fresnel 60%)</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">Link budget</span>
+        <span class="val" id="r_budget">-</span>
+        <span class="sub">dB total</span>
+      </div>
+    </div>
+    <div class="calc-note">
+      Theoretical range uses free-space path loss (FSPL). Real-world LOS performance depends on interference, terrain reflections, antenna polarization match, and MCS rate. Regulatory limits (FCC/CE/ETSI) usually cap TX power below what hardware can emit — know your local rules.
+    </div>
+  </div>
+
+  <!-- CALC 8: Payload Impact -->
+  <div class="calc">
+    <div class="calc-head">
+      <h4>▸ 08 / Payload Impact on Flight Time</h4>
+      <span class="calc-type">PAYLOAD · EFFICIENCY LOSS</span>
+    </div>
+    <div class="calc-inputs">
+      <div class="calc-field">
+        <label>Clean AUW (no payload, g)</label>
+        <input type="number" id="pl_auw" value="1260">
+      </div>
+      <div class="calc-field">
+        <label>Clean flight time (min)</label>
+        <input type="number" id="pl_time" value="25">
+      </div>
+      <div class="calc-field">
+        <label>Max take-off weight MTOW (g)</label>
+        <input type="number" id="pl_mtow" value="2000">
+      </div>
+      <div class="calc-field">
+        <label>Payload weight (g)</label>
+        <input type="number" id="pl_pl" value="400">
+      </div>
+    </div>
+    <div class="calc-output">
+      <div class="calc-out-item">
+        <span class="lbl">Loaded AUW</span>
+        <span class="val" id="pl_total">-</span>
+        <span class="sub">g</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">Est. flight time</span>
+        <span class="val cyan" id="pl_new_time">-</span>
+        <span class="sub">min</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">% of MTOW used</span>
+        <span class="val" id="pl_mtow_pct">-</span>
+        <span class="sub" id="pl_verdict">—</span>
+      </div>
+      <div class="calc-out-item">
+        <span class="lbl">Efficiency loss</span>
+        <span class="val warn" id="pl_loss">-</span>
+        <span class="sub">% vs clean</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 ARDUPILOT ============ -->
+<section id="ardupilot">
+  <div class="section-head">
+    <span class="section-num">§ 07</span>
+    <div>
+      <h2>ArduPilot Parameter Cheatsheet</h2>
+      <p>Flagship parameters grouped by function. <span class="chip ardu">ArduPilot</span> Copter 4.5+ assumed. For PX4 equivalents see next section.</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showAPTab(event, 'ap-frame')">Frame &amp; Motors</button>
+    <button class="tab" onclick="showAPTab(event, 'ap-thrust')">Thrust / Hover</button>
+    <button class="tab" onclick="showAPTab(event, 'ap-pid')">PIDs</button>
+    <button class="tab" onclick="showAPTab(event, 'ap-filter')">Filters &amp; Notch</button>
+    <button class="tab" onclick="showAPTab(event, 'ap-batt')">Battery</button>
+    <button class="tab" onclick="showAPTab(event, 'ap-safety')">Failsafe</button>
+  </div>
+
+  <div id="ap-frame" class="tab-content active">
+    <div class="param-card">
+      <div class="param-card-head"><h5>FRAME_CLASS</h5><span class="param-badge critical">CRITICAL</span></div>
+      <p>1 = Quad • 2 = Hexa • 3 = Octa • 4 = OctaQuad • 5 = Y6 • 6 = Heli • 12 = Dodeca</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>FRAME_TYPE</h5><span class="param-badge critical">CRITICAL</span></div>
+      <p>1 = X (standard) • 0 = Plus • 2 = V • 3 = H • 12 = BetaFlightX (if wired like an FPV quad)</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>MOT_PWM_TYPE</h5><span class="param-badge tune">IMPORTANT</span></div>
+      <p>0 = PWM • 1 = OneShot • 2 = OneShot125 • 4 = Brushed16kHz • <strong style="color: var(--ok);">6 = DShot300 (recommended default)</strong> • 7 = DShot600</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>SERVO_BLH_AUTO / SERVO_BLH_BDMASK</h5><span class="param-badge tune">TUNE</span></div>
+      <p>Set AUTO=1 to enable BLHeli passthrough for ESC config. BDMASK=15 enables bidirectional DShot on outputs 1-4 (for RPM telemetry).</p>
+    </div>
+  </div>
+
+  <div id="ap-thrust" class="tab-content">
+    <div class="param-card">
+      <div class="param-card-head"><h5>MOT_THST_HOVER</h5><span class="param-badge critical">CRITICAL</span></div>
+      <p>Throttle at which aircraft hovers (0.0-1.0). Start LOW (0.15-0.20). Getting this wrong = crash on first flight. With <kbd>MOT_HOVER_LEARN=2</kbd>, firmware adapts automatically after ~30s steady hover.</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>MOT_THST_EXPO</h5><span class="param-badge tune">TUNE</span></div>
+      <p>Thrust curve non-linearity compensation. Rule: 0.55 for 5" • 0.62 for 7" • 0.65 for 10" • 0.75 for 20"+</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>MOT_SPIN_ARM / MOT_SPIN_MIN / MOT_SPIN_MAX</h5><span class="param-badge tune">TUNE</span></div>
+      <p>SPIN_ARM (0.05) = spin speed on arming • SPIN_MIN (0.10) = lowest usable spin • SPIN_MAX (0.95) = upper limit before thrust plateau. Calibrate from actual ESC response.</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>MOT_BAT_VOLT_MAX / MIN</h5><span class="param-badge safety">BATT</span></div>
+      <p>Cell×4.2 max / cell×3.3 min (LiPo). Enables thrust compensation across pack discharge. For 6S: 25.2 / 19.8.</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>MOT_HOVER_LEARN</h5><span class="param-badge safety">SAFETY</span></div>
+      <p>0 = off • 1 = learn only • <strong style="color: var(--ok);">2 = learn and save to EEPROM</strong>. Always 2 for new builds.</p>
+    </div>
+  </div>
+
+  <div id="ap-pid" class="tab-content">
+    <div class="param-card">
+      <div class="param-card-head"><h5>ATC_RAT_RLL_P / PIT_P / YAW_P</h5><span class="param-badge tune">TUNE</span></div>
+      <p>Rate P gain. Initial values scale with prop size. See Calculator 05. Default copter: 0.135 for roll/pitch, 0.18 for yaw. Too high = oscillation; too low = sluggish response.</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>ATC_RAT_RLL_I / PIT_I</h5><span class="param-badge tune">TUNE</span></div>
+      <p>Rate I gain. Convention: keep equal to P. Handles steady-state error (wind, asymmetry).</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>ATC_RAT_RLL_D / PIT_D</h5><span class="param-badge tune">TUNE</span></div>
+      <p>Rate D gain. Damps rapid changes. Typical range: 0.002-0.012. D term amplifies noise — requires clean gyro data (good filter config).</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>ATC_ANG_RLL_P / PIT_P / YAW_P</h5><span class="param-badge tune">TUNE</span></div>
+      <p>Angle P gain (outer loop). Controls how aggressively the aircraft corrects to commanded attitude. Default 4.5. Large aircraft: 6-8.</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>ATC_THR_MIX_MAN / MAX</h5><span class="param-badge tune">TUNE</span></div>
+      <p>Priority of attitude vs throttle control. MAN = 0.1 (manual), MAX = 0.5 (default) / 0.9 (after good tune). Raising MAX stops throttle from being starved to hold attitude.</p>
+    </div>
+  </div>
+
+  <div id="ap-filter" class="tab-content">
+    <div class="param-card">
+      <div class="param-card-head"><h5>INS_GYRO_FILTER</h5><span class="param-badge critical">CRITICAL</span></div>
+      <p>Low-pass on gyro. 20Hz default is only for 10"+ props. <strong>Small fast aircraft need higher (60-100Hz)</strong>. Use Calc 04.</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>INS_HNTCH_ENABLE / MODE</h5><span class="param-badge tune">TUNE</span></div>
+      <p>ENABLE=1, MODE=3 (RPM-tracked) for best results. Requires bidir DShot + RPM telemetry. MODE=1 (throttle-tracked) is fallback.</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>INS_HNTCH_FREQ / BW / REF</h5><span class="param-badge tune">TUNE</span></div>
+      <p>FREQ = fundamental noise freq (from FFT). BW = bandwidth of notch. REF = 1.0 for RPM mode. Start FREQ 80, BW 40 for small; will auto-track.</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>INS_HNTCH_HMNCS</h5><span class="param-badge tune">TUNE</span></div>
+      <p>Bitmask of harmonics to notch. 1 = fundamental • 2 = 2nd • 3 = both. Most builds use 3.</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>INS_LOG_BAT_MASK</h5><span class="param-badge safety">DEBUG</span></div>
+      <p>Set to 1 during setup. Enables batch IMU logging for post-flight FFT analysis in Filter Review tool.</p>
+    </div>
+  </div>
+
+  <div id="ap-batt" class="tab-content">
+    <div class="param-card">
+      <div class="param-card-head"><h5>BATT_MONITOR</h5><span class="param-badge critical">CRITICAL</span></div>
+      <p>0 = disabled • 3 = volt only • <strong>4 = volt+current (most common)</strong> • 8 = SMBus • 16 = BLHeli ESC telem</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>BATT_CAPACITY</h5><span class="param-badge critical">CRITICAL</span></div>
+      <p>Total capacity in mAh. Used to estimate remaining charge by coulomb counting.</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>BATT_VOLT_MULT / AMP_PERVLT</h5><span class="param-badge safety">CALIB</span></div>
+      <p>Scaling for analog sensors. Calibrate against a multimeter. Getting these wrong = false failsafes or no failsafes.</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>BATT_LOW_VOLT / CRT_VOLT</h5><span class="param-badge safety">SAFETY</span></div>
+      <p>Warning voltages. LiPo 6S: LOW = 20.4 (3.4/cell), CRT = 19.8 (3.3/cell). Li-ion 6S: LOW = 18.6 (3.1/cell), CRT = 17.4 (2.9/cell).</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>BATT_FS_LOW_ACT / FS_CRT_ACT</h5><span class="param-badge safety">FAILSAFE</span></div>
+      <p>0 = none • 1 = land • 2 = RTL • 3 = SmartRTL • 4 = SmartRTL-or-Land • 5 = Terminate</p>
+    </div>
+  </div>
+
+  <div id="ap-safety" class="tab-content">
+    <div class="param-card">
+      <div class="param-card-head"><h5>ARMING_CHECK</h5><span class="param-badge critical">CRITICAL</span></div>
+      <p>Bitmask. <strong>1 = all checks (recommended)</strong>. Disabling checks ships broken hardware into the sky.</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>FENCE_ENABLE / TYPE / RADIUS / ALT_MAX</h5><span class="param-badge safety">GEO</span></div>
+      <p>ENABLE=1, TYPE=7 (alt+circle+poly), RADIUS=300m, ALT_MAX=120m for recreational work. Tune to mission.</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>FS_THR_ENABLE / FS_EKF_ACTION</h5><span class="param-badge safety">FAILSAFE</span></div>
+      <p>Throttle failsafe on radio loss (1 = enable, RTL). EKF action on state estimator failure (1 = land). Test before flying OOS.</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>RTL_ALT / RTL_ALT_FINAL</h5><span class="param-badge safety">NAV</span></div>
+      <p>Altitude to return at (cm). 3000 = 30m. Must be above tree line for your area.</p>
+    </div>
+    <div class="param-card">
+      <div class="param-card-head"><h5>PILOT_SPEED_UP / PILOT_SPEED_DN</h5><span class="param-badge tune">RESP</span></div>
+      <p>Max climb/descend rate in AltHold (cm/s). Default 250/150. If set to 100 as in your crash log — drone can barely descend even at min throttle.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 PX4 ============ -->
+<section id="px4">
+  <div class="section-head">
+    <span class="section-num">§ 08</span>
+    <div>
+      <h2>PX4 Parameter Equivalents</h2>
+      <p>PX4 uses a different naming scheme but covers the same functions. Mapping table below. <span class="chip px4">PX4</span> v1.14+ assumed.</p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="frame-table">
+      <thead>
+        <tr>
+          <th>ArduPilot</th>
+          <th>PX4</th>
+          <th>Meaning</th>
+          <th>Typical Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>FRAME_CLASS</td><td>CA_AIRFRAME + SYS_AUTOSTART</td><td>Airframe selection</td><td>Quad X → 4001</td></tr>
+        <tr><td>MOT_PWM_TYPE</td><td>DSHOT_CONFIG</td><td>ESC protocol</td><td>300 (DShot300)</td></tr>
+        <tr><td>MOT_THST_HOVER</td><td>MPC_THR_HOVER</td><td>Hover throttle ratio</td><td>0.2-0.5 (auto-learned)</td></tr>
+        <tr><td>MOT_THST_EXPO</td><td>THR_MDL_FAC</td><td>Thrust curve expo (0-1)</td><td>0.3-0.5 (rescaled vs AP)</td></tr>
+        <tr><td>MOT_SPIN_MIN</td><td>MPC_MANTHR_MIN</td><td>Min manual throttle</td><td>0.08</td></tr>
+        <tr><td>MOT_SPIN_MAX</td><td>PWM_MAIN_MAX</td><td>Max PWM out (µs)</td><td>2000</td></tr>
+        <tr><td>ATC_RAT_RLL_P</td><td>MC_ROLLRATE_P</td><td>Rate P gain</td><td>0.12-0.20</td></tr>
+        <tr><td>ATC_RAT_RLL_I</td><td>MC_ROLLRATE_I</td><td>Rate I gain</td><td>0.1-0.25</td></tr>
+        <tr><td>ATC_RAT_RLL_D</td><td>MC_ROLLRATE_D</td><td>Rate D gain</td><td>0.001-0.006</td></tr>
+        <tr><td>ATC_ANG_RLL_P</td><td>MC_ROLL_P</td><td>Angle P gain</td><td>6.0-7.0</td></tr>
+        <tr><td>INS_GYRO_FILTER</td><td>IMU_GYRO_CUTOFF</td><td>Gyro low-pass (Hz)</td><td>30 (large) to 100 (small)</td></tr>
+        <tr><td>INS_HNTCH_ENABLE</td><td>IMU_GYRO_NF_FREQ + IMU_GYRO_NF_BW</td><td>Static notch filter</td><td>Freq from FFT</td></tr>
+        <tr><td>INS_HNTCH_MODE (RPM)</td><td>IMU_GYRO_DYN_NOTCH + ESC_RPM</td><td>Dynamic RPM notch</td><td>Enable with bidir DShot</td></tr>
+        <tr><td>BATT_MONITOR</td><td>BAT1_SOURCE + BAT_N_CELLS</td><td>Battery source config</td><td>0=Power module</td></tr>
+        <tr><td>BATT_CAPACITY</td><td>BAT1_CAPACITY</td><td>Pack capacity (mAh)</td><td>matches pack</td></tr>
+        <tr><td>BATT_LOW_VOLT (per cell)</td><td>BAT_LOW_THR</td><td>Low voltage threshold (% SOC)</td><td>0.15 (15%)</td></tr>
+        <tr><td>BATT_CRT_VOLT (per cell)</td><td>BAT_CRIT_THR</td><td>Critical voltage threshold</td><td>0.07 (7%)</td></tr>
+        <tr><td>ARMING_CHECK</td><td>COM_ARM_*</td><td>Individual arm checks</td><td>Enable all</td></tr>
+        <tr><td>FENCE_*</td><td>GF_* / GF_ACTION</td><td>Geofence config</td><td>RTL action</td></tr>
+        <tr><td>RTL_ALT</td><td>RTL_RETURN_ALT</td><td>RTL cruise altitude (m)</td><td>30-60</td></tr>
+        <tr><td>PILOT_SPEED_UP</td><td>MPC_Z_VEL_MAX_UP</td><td>Max climb rate (m/s)</td><td>2.5</td></tr>
+        <tr><td>PILOT_SPEED_DN</td><td>MPC_Z_VEL_MAX_DN</td><td>Max descent rate (m/s)</td><td>1.5</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout info">
+    <strong>PX4 Auto-Tune Workflow</strong>
+    PX4 includes a built-in auto-tuner accessed via QGroundControl → Vehicle Setup → PID Tuning → "Start autotune". It runs step inputs on each axis and optimizes gains. Available on MC_* axes. Similar to ArduPilot's Quicktune Lua script.
+  </div>
+</section>
+
+<!-- ============ 09 TUNING WORKFLOW ============ -->
+<section id="tuning">
+  <div class="section-head">
+    <span class="section-num">§ 09</span>
+    <div>
+      <h2>Tuning Workflow</h2>
+      <p>The universal tuning sequence, regardless of stack. Shortcut this order and you will crash.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>The Tuning Order</h3><span class="tag">SEQUENCE</span></div>
+    <ol style="padding-left: 24px; line-height: 2; color: var(--ink-2);">
+      <li><strong style="color: var(--accent);">Bench check</strong> — motor order, direction, no props, arming, ESC beeps</li>
+      <li><strong style="color: var(--accent);">Initial params</strong> — MOT_THST_HOVER low, HOVER_LEARN=2, PIDs conservative</li>
+      <li><strong style="color: var(--accent);">First hover (Stabilize, 30s)</strong> — check motor temps after land; if hot → over-oscillation</li>
+      <li><strong style="color: var(--accent);">Log analysis</strong> — Filter Review tool → set INS_GYRO_FILTER and harmonic notch</li>
+      <li><strong style="color: var(--accent);">Second hover</strong> — verify post-filter gyro noise &lt; −50 dBFS</li>
+      <li><strong style="color: var(--accent);">Quicktune or AutoTune</strong> — one axis at a time (Roll → Pitch → Yaw)</li>
+      <li><strong style="color: var(--accent);">Post-tune polish</strong> — raise ATC_THR_MIX_MAX to 0.9, verify feel</li>
+      <li><strong style="color: var(--accent);">Autonomous modes</strong> — AltHold, Loiter, Auto (in that order)</li>
+    </ol>
+  </div>
+
+  <hr>
+
+  <div class="two-col">
+    <div>
+      <div class="panel">
+        <div class="panel-head"><h3>Pre-Flight Checklist</h3><span class="tag">PRE</span></div>
+        <ul class="checklist">
+          <li>Frame bolts torqued, no cracks</li>
+          <li>Motors screws Loctite'd, no wobble</li>
+          <li>Props balanced, correct rotation</li>
+          <li>ESC directions verified (bench test)</li>
+          <li>Battery strap tight, no rattles</li>
+          <li>FC accelerometer calibrated</li>
+          <li>Compass calibrated + declination set</li>
+          <li>Radio link tested at 50m ground range</li>
+          <li class="warn">Failsafe triggers tested (RTH on RX off)</li>
+          <li>GPS lock (3D, ≥ 10 sats, HDOP &lt; 1.5)</li>
+          <li>Logging enabled</li>
+          <li class="danger">MOT_THST_HOVER set to SAFE STARTING VALUE</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <div class="panel-head"><h3>Quick Diagnosis</h3><span class="tag">DIAG</span></div>
+        <ul class="mono-list" style="font-size: 12px;">
+          <li><strong style="color: var(--err);">Hot motors after hover</strong> → reduce Rate P/D by 30%, check filters</li>
+          <li><strong style="color: var(--err);">Fast oscillation (yaw axis)</strong> → reduce ATC_RAT_YAW_P</li>
+          <li><strong style="color: var(--err);">Slow wobble (~1 Hz)</strong> → raise ATC_ANG_*_P</li>
+          <li><strong style="color: var(--err);">Climbs when hovered</strong> → MOT_THST_HOVER too high</li>
+          <li><strong style="color: var(--err);">Descends when hovered</strong> → MOT_THST_HOVER too low or TWR &lt; 1.8</li>
+          <li><strong style="color: var(--err);">Tilts on takeoff</strong> → FC orientation wrong, or motor mix error</li>
+          <li><strong style="color: var(--err);">Toilet bowl in Loiter</strong> → compass mag interference, re-calibrate</li>
+          <li><strong style="color: var(--err);">AutoTune fails</strong> → noise too high, fix filters first</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10 TROUBLESHOOTING ============ -->
+<section id="troubleshoot">
+  <div class="section-head">
+    <span class="section-num">§ 10</span>
+    <div>
+      <h2>Log Analysis &amp; Troubleshooting</h2>
+      <p>When something goes wrong, the log tells the story. Here's what to look for.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>ArduPilot Event IDs (EV message)</h3><span class="tag">REF</span></div>
+    <table style="width:100%; font-size: 12px;">
+      <tr><td style="padding: 5px 10px; color: var(--ink-3);"><span class="event-code">10</span></td><td style="padding: 5px 10px;">ARMED</td></tr>
+      <tr><td style="padding: 5px 10px; color: var(--ink-3);"><span class="event-code">11</span></td><td style="padding: 5px 10px;">DISARMED</td></tr>
+      <tr><td style="padding: 5px 10px; color: var(--ink-3);"><span class="event-code">15</span></td><td style="padding: 5px 10px;">TAKEOFF / LAND_COMPLETE</td></tr>
+      <tr><td style="padding: 5px 10px; color: var(--ink-3);"><span class="event-code">17</span></td><td style="padding: 5px 10px;">LAND_COMPLETE_MAYBE</td></tr>
+      <tr><td style="padding: 5px 10px; color: var(--ink-3);"><span class="event-code">18</span></td><td style="padding: 5px 10px;">LAND_COMPLETE</td></tr>
+      <tr><td style="padding: 5px 10px; color: var(--ink-3);"><span class="event-code">28</span></td><td style="padding: 5px 10px;">NOT_LANDED (takeoff detected)</td></tr>
+      <tr><td style="padding: 5px 10px; color: var(--ink-3);"><span class="event-code">54</span></td><td style="padding: 5px 10px;">EKF FAILSAFE</td></tr>
+      <tr><td style="padding: 5px 10px; color: var(--ink-3);"><span class="event-code">56</span></td><td style="padding: 5px 10px;">EKF FAILSAFE RESOLVED</td></tr>
+      <tr><td style="padding: 5px 10px; color: var(--ink-3);"><span class="event-code">57</span></td><td style="padding: 5px 10px;">EKF RESET</td></tr>
+      <tr><td style="padding: 5px 10px; color: var(--ink-3);"><span class="event-code">62</span></td><td style="padding: 5px 10px;">PARAMETER CHANGE</td></tr>
+    </table>
+  </div>
+
+  <hr>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Key Log Messages to Analyze</h3><span class="tag">CRITICAL</span></div>
+    <table style="width:100%; font-size: 12px;">
+      <tr><td style="padding: 6px 10px; color: var(--cyan); width: 100px;"><strong>CTUN</strong></td><td>Throttle Input (ThI), Output (ThO), Hover (ThH), Altitude (Alt), Climb Rate (CRt) — main diagnosis for throttle/altitude issues</td></tr>
+      <tr><td style="padding: 6px 10px; color: var(--cyan);"><strong>RATE</strong></td><td>Rate controller desired vs actual. Oscillations show up as saw-tooth in RDES vs R</td></tr>
+      <tr><td style="padding: 6px 10px; color: var(--cyan);"><strong>ATT</strong></td><td>Attitude: Roll/Pitch/Yaw desired vs actual. Big deltas = loss of control</td></tr>
+      <tr><td style="padding: 6px 10px; color: var(--cyan);"><strong>IMU</strong></td><td>Raw gyro/accel. Look for clipping, temperature drift</td></tr>
+      <tr><td style="padding: 6px 10px; color: var(--cyan);"><strong>VIBE</strong></td><td>Vibration levels X/Y/Z. Target &lt; 30, warn &gt; 45, critical &gt; 60 m/s²</td></tr>
+      <tr><td style="padding: 6px 10px; color: var(--cyan);"><strong>POWR</strong></td><td>Power rail voltages (Vcc, Vservo). Brownouts show here</td></tr>
+      <tr><td style="padding: 6px 10px; color: var(--cyan);"><strong>BAT</strong></td><td>Battery V, I, remaining. Look for sudden V sag (under-rated pack)</td></tr>
+      <tr><td style="padding: 6px 10px; color: var(--cyan);"><strong>RCIN</strong></td><td>RC input channels. Diagnose RC loss or bad stick calibration</td></tr>
+      <tr><td style="padding: 6px 10px; color: var(--cyan);"><strong>RCOU</strong></td><td>Motor outputs. Unbalanced = mechanical issue (bent prop, loose motor)</td></tr>
+      <tr><td style="padding: 6px 10px; color: var(--cyan);"><strong>ESC</strong></td><td>Per-ESC RPM, temp, current (needs bidir DShot)</td></tr>
+      <tr><td style="padding: 6px 10px; color: var(--cyan);"><strong>MSG</strong></td><td>Text messages from firmware. Warnings, errors, param changes</td></tr>
+    </table>
+  </div>
+
+  <hr>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Tools &amp; Where to Upload Logs</h3><span class="tag">TOOLS</span></div>
+    <ul class="mono-list" style="font-size: 13px;">
+      <li><strong><a href="https://firmware.ardupilot.org/Tools/WebTools/FilterReview/" target="_blank" style="color: var(--cyan);">ArduPilot Filter Review Tool</a></strong> — FFT analysis of gyro noise, notch filter recommendations</li>
+      <li><strong><a href="https://plotjuggler.io/" target="_blank" style="color: var(--cyan);">PlotJuggler</a></strong> — Open-source log plotter; handles both .bin and .ulg</li>
+      <li><strong><a href="https://logs.px4.io/" target="_blank" style="color: var(--cyan);">Flight Review (PX4)</a></strong> — Upload .ulg for automated analysis + hover throttle detection</li>
+      <li><strong><a href="https://plot.dronee.aero/" target="_blank" style="color: var(--cyan);">UAV Log Viewer</a></strong> — Browser-based MAVLink log viewer (ArduPilot)</li>
+      <li><strong><a href="https://ardupilot.github.io/MethodicConfigurator/" target="_blank" style="color: var(--cyan);">Methodic Configurator</a></strong> — Guided step-by-step tuning for ArduPilot</li>
+      <li><strong>MAVExplorer</strong> — CLI from pymavlink; scripts your own analysis</li>
+    </ul>
+  </div>
+
+  <hr>
+
+  <div class="callout warn">
+    <strong>Post-Crash Debug Workflow</strong>
+    1. Pull log immediately (don't fly again). 2. Check last RCIN, CTUN, ATT, MODE messages before crash. 3. Correlate timestamps to reconstruct: what command was issued, what did FC output, what did airframe actually do? 4. Common crashes: MOT_THST_HOVER wrong (rocket on takeoff), failed EKF, mechanical (log often shows one ESC at max with others falling), battery sag, pilot induced oscillation.
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<div class="footer">
+  <p>ROTARY-WING REFERENCE · <strong>RWR.DOC v1.0</strong> · BUILT FOR BUILDERS · 2026</p>
+  <p style="margin-top: 8px;">The sky owes you nothing. Checklist up.</p>
+</div>
+
+</main>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

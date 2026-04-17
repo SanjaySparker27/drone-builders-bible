@@ -1,0 +1,109 @@
+{
+  "source": "index.html.original lines 928-988 (Motor Sizing & Kv)",
+  "naming_format": {
+    "description": "StatorDiameter-StatorHeight x Kv",
+    "example": {
+      "designation": "2207-1750",
+      "stator_diameter_mm": 22,
+      "stator_height_mm": 7,
+      "kv": 1750
+    }
+  },
+  "stator_rules": [
+    "Larger diameter = more torque, better for larger props",
+    "Taller stator = more torque output, more mass",
+    "Wider stator + thinner wire = higher Kv",
+    "Narrower stator + thicker wire = lower Kv, more efficient"
+  ],
+  "cell_to_kv_matching": {
+    "rule": "Target ~same motor RPM across voltage changes.",
+    "formula": "Kv_6S = Kv_4S * (V_4S / V_6S)",
+    "example": {
+      "kv_4s": 2750,
+      "v_4s": 14.8,
+      "v_6s": 22.2,
+      "kv_6s": 1830,
+      "note": "Approximate: 2750 * (14.8 / 22.2) = ~1830 Kv"
+    },
+    "nominal_cell_voltage": 3.7
+  },
+  "practical_kv_heuristic": {
+    "goal": "Hover at ~50% throttle (not 25% or 75%).",
+    "rule": "motor_RPM_at_hover ~= 0.4 x max_RPM",
+    "notes": "Lower Kv on bigger prop = more efficient, longer flight. Higher Kv = punchier response, worse thermals."
+  },
+  "motor_classes": [
+    {
+      "class": "Micro/Cinewhoop",
+      "stator_size": "1404-1606",
+      "typical_kv": "3000-4500",
+      "best_prop_inch": "3",
+      "cell_count": "4S",
+      "max_burst_current_a": "20-30",
+      "weight_g": "5-10"
+    },
+    {
+      "class": "Sub-250g / 4\"",
+      "stator_size": "1606-1806",
+      "typical_kv": "2700-3600",
+      "best_prop_inch": "3.5-4",
+      "cell_count": "4S/6S",
+      "max_burst_current_a": "30-40",
+      "weight_g": "10-18"
+    },
+    {
+      "class": "Race / 5\"",
+      "stator_size": "2207-2306",
+      "typical_kv": "1750-2750",
+      "best_prop_inch": "5",
+      "cell_count": "6S (4S legacy)",
+      "max_burst_current_a": "40-55",
+      "weight_g": "28-35"
+    },
+    {
+      "class": "LR 6\"",
+      "stator_size": "2306-2407",
+      "typical_kv": "1700-2400",
+      "best_prop_inch": "6",
+      "cell_count": "6S",
+      "max_burst_current_a": "40-50",
+      "weight_g": "32-40"
+    },
+    {
+      "class": "LR 7-8\"",
+      "stator_size": "2806-3115",
+      "typical_kv": "1100-1700",
+      "best_prop_inch": "7-8",
+      "cell_count": "6S",
+      "max_burst_current_a": "50-70",
+      "weight_g": "55-90"
+    },
+    {
+      "class": "Cine / 10\"",
+      "stator_size": "3510-4108",
+      "typical_kv": "380-700",
+      "best_prop_inch": "9-10",
+      "cell_count": "6S-12S",
+      "max_burst_current_a": "35-50 continuous",
+      "weight_g": "80-180"
+    },
+    {
+      "class": "Heavy-lift / 13-18\"",
+      "stator_size": "4114-6010",
+      "typical_kv": "170-400",
+      "best_prop_inch": "13-18",
+      "cell_count": "12S",
+      "max_burst_current_a": "40-80 continuous",
+      "weight_g": "200-500"
+    },
+    {
+      "class": "Ag / 22\"+",
+      "stator_size": "6012-9225",
+      "typical_kv": "70-180",
+      "best_prop_inch": "22-30",
+      "cell_count": "12S-24S",
+      "max_burst_current_a": "60-120 continuous",
+      "weight_g": "500-2000"
+    }
+  ]
+}

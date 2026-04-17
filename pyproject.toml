@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drone-calc"
+version = "0.1.0"
+description = "Drone builder calculators — TWR, flight time, ESC sizing, gyro filters, PID starters. Python stdlib only. Companion to Drone Builder's Bible."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "SanjaySparker27" }]
+keywords = ["drone", "multirotor", "quadcopter", "fpv", "ardupilot", "px4", "betaflight", "calculator", "twr", "pid"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["ruff>=0.4", "mypy>=1.10", "build>=1.2"]
+
+[project.urls]
+Homepage = "https://github.com/SanjaySparker27/drone-builders-bible"
+Issues = "https://github.com/SanjaySparker27/drone-builders-bible/issues"
+Documentation = "https://sanjaysparker27.github.io/drone-builders-bible/"
+
+[project.scripts]
+drone-calc = "drone_calc.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+drone_calc = ["data/*.json"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.mypy]
+python_version = "3.10"
+strict_optional = true
+ignore_missing_imports = true

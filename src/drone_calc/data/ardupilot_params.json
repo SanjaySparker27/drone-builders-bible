@@ -1,0 +1,221 @@
+{
+  "source": "index.html.original lines 1566-1719 (ArduPilot Parameter Cheatsheet)",
+  "firmware_target": "ArduPilot Copter 4.5+",
+  "groups": {
+    "frame_and_motors": [
+      {
+        "param": "FRAME_CLASS",
+        "badge": "CRITICAL",
+        "purpose": "Frame class selection",
+        "typical_range": "1..12 (values)",
+        "notes": "1 = Quad | 2 = Hexa | 3 = Octa | 4 = OctaQuad | 5 = Y6 | 6 = Heli | 12 = Dodeca"
+      },
+      {
+        "param": "FRAME_TYPE",
+        "badge": "CRITICAL",
+        "purpose": "Motor layout within class",
+        "typical_range": "0, 1, 2, 3, 12",
+        "notes": "1 = X (standard) | 0 = Plus | 2 = V | 3 = H | 12 = BetaFlightX (if wired like an FPV quad)"
+      },
+      {
+        "param": "MOT_PWM_TYPE",
+        "badge": "IMPORTANT",
+        "purpose": "ESC protocol output",
+        "typical_range": "0-7",
+        "notes": "0 = PWM | 1 = OneShot | 2 = OneShot125 | 4 = Brushed16kHz | 6 = DShot300 (recommended default) | 7 = DShot600"
+      },
+      {
+        "param": "SERVO_BLH_AUTO / SERVO_BLH_BDMASK",
+        "badge": "TUNE",
+        "purpose": "BLHeli passthrough + bidirectional DShot mask",
+        "typical_range": "AUTO=1 ; BDMASK=15",
+        "notes": "AUTO=1 enables BLHeli passthrough for ESC config. BDMASK=15 enables bidirectional DShot on outputs 1-4 (for RPM telemetry)."
+      }
+    ],
+    "thrust_and_hover": [
+      {
+        "param": "MOT_THST_HOVER",
+        "badge": "CRITICAL",
+        "purpose": "Throttle at which aircraft hovers",
+        "typical_range": "0.15-0.50",
+        "notes": "Start LOW (0.15-0.20). Getting this wrong = crash on first flight. With MOT_HOVER_LEARN=2, firmware adapts after ~30s steady hover."
+      },
+      {
+        "param": "MOT_THST_EXPO",
+        "badge": "TUNE",
+        "purpose": "Thrust-curve non-linearity compensation",
+        "typical_range": "0.50-0.75",
+        "notes": "0.55 for 5\" | 0.62 for 7\" | 0.65 for 10\" | 0.75 for 20\"+"
+      },
+      {
+        "param": "MOT_SPIN_ARM / MOT_SPIN_MIN / MOT_SPIN_MAX",
+        "badge": "TUNE",
+        "purpose": "Spin thresholds",
+        "typical_range": "SPIN_ARM 0.05 / SPIN_MIN 0.10 / SPIN_MAX 0.95",
+        "notes": "SPIN_ARM = spin on arming, SPIN_MIN = lowest usable spin, SPIN_MAX = upper limit before thrust plateau. Calibrate from actual ESC response."
+      },
+      {
+        "param": "MOT_BAT_VOLT_MAX / MIN",
+        "badge": "BATT",
+        "purpose": "Voltage compensation bounds",
+        "typical_range": "cells*4.2 / cells*3.3 (LiPo). 6S: 25.2 / 19.8",
+        "notes": "Enables thrust compensation across pack discharge."
+      },
+      {
+        "param": "MOT_HOVER_LEARN",
+        "badge": "SAFETY",
+        "purpose": "Adaptive hover throttle learning",
+        "typical_range": "0, 1, 2",
+        "notes": "0 = off | 1 = learn only | 2 = learn and save to EEPROM (use 2 for new builds)."
+      }
+    ],
+    "pids": [
+      {
+        "param": "ATC_RAT_RLL_P / PIT_P / YAW_P",
+        "badge": "TUNE",
+        "purpose": "Rate P gain (inner loop)",
+        "typical_range": "Roll/Pitch default 0.135; Yaw default 0.18",
+        "notes": "Initial values scale with prop size (see Calc 05). Too high = oscillation; too low = sluggish response."
+      },
+      {
+        "param": "ATC_RAT_RLL_I / PIT_I",
+        "badge": "TUNE",
+        "purpose": "Rate I gain",
+        "typical_range": "Equal to P (convention)",
+        "notes": "Handles steady-state error (wind, asymmetry)."
+      },
+      {
+        "param": "ATC_RAT_RLL_D / PIT_D",
+        "badge": "TUNE",
+        "purpose": "Rate D gain",
+        "typical_range": "0.002-0.012",
+        "notes": "Damps rapid changes. Amplifies noise; requires clean gyro data."
+      },
+      {
+        "param": "ATC_ANG_RLL_P / PIT_P / YAW_P",
+        "badge": "TUNE",
+        "purpose": "Angle P gain (outer loop)",
+        "typical_range": "4.5 default; large aircraft 6-8",
+        "notes": "Controls how aggressively the aircraft corrects to commanded attitude."
+      },
+      {
+        "param": "ATC_THR_MIX_MAN / MAX",
+        "badge": "TUNE",
+        "purpose": "Attitude-vs-throttle priority",
+        "typical_range": "MAN=0.1 ; MAX=0.5 default / 0.9 after good tune",
+        "notes": "Raising MAX stops throttle from being starved to hold attitude."
+      }
+    ],
+    "filters_and_notch": [
+      {
+        "param": "INS_GYRO_FILTER",
+        "badge": "CRITICAL",
+        "purpose": "Low-pass on gyro",
+        "typical_range": "20 Hz (10\"+ props) to 60-100 Hz (small fast aircraft)",
+        "notes": "Use Calc 04 to pick. 20 Hz default is only for 10\"+ props."
+      },
+      {
+        "param": "INS_HNTCH_ENABLE / MODE",
+        "badge": "TUNE",
+        "purpose": "Harmonic notch filter",
+        "typical_range": "ENABLE=1 ; MODE=3 (RPM-tracked) or 1 (throttle-tracked)",
+        "notes": "MODE=3 requires bidir DShot + RPM telemetry (best results). MODE=1 is fallback."
+      },
+      {
+        "param": "INS_HNTCH_FREQ / BW / REF",
+        "badge": "TUNE",
+        "purpose": "Notch frequency, bandwidth, reference",
+        "typical_range": "FREQ from FFT; BW ~0.5*FREQ; REF=1.0 for RPM mode",
+        "notes": "Start FREQ 80, BW 40 for small; will auto-track."
+      },
+      {
+        "param": "INS_HNTCH_HMNCS",
+        "badge": "TUNE",
+        "purpose": "Bitmask of harmonics to notch",
+        "typical_range": "1, 2, or 3",
+        "notes": "1 = fundamental | 2 = 2nd | 3 = both. Most builds use 3."
+      },
+      {
+        "param": "INS_LOG_BAT_MASK",
+        "badge": "DEBUG",
+        "purpose": "Batch IMU logging for FFT",
+        "typical_range": "1 during setup",
+        "notes": "Enables batch logging for post-flight FFT in Filter Review tool."
+      }
+    ],
+    "battery": [
+      {
+        "param": "BATT_MONITOR",
+        "badge": "CRITICAL",
+        "purpose": "Battery monitor source",
+        "typical_range": "0, 3, 4, 8, 16",
+        "notes": "0 = disabled | 3 = volt only | 4 = volt+current (most common) | 8 = SMBus | 16 = BLHeli ESC telem"
+      },
+      {
+        "param": "BATT_CAPACITY",
+        "badge": "CRITICAL",
+        "purpose": "Pack capacity for coulomb counting",
+        "typical_range": "Matches pack mAh",
+        "notes": "Total capacity in mAh."
+      },
+      {
+        "param": "BATT_VOLT_MULT / AMP_PERVLT",
+        "badge": "CALIB",
+        "purpose": "Analog sensor scaling",
+        "typical_range": "Depends on power module",
+        "notes": "Calibrate against a multimeter. Wrong = false or missing failsafes."
+      },
+      {
+        "param": "BATT_LOW_VOLT / CRT_VOLT",
+        "badge": "SAFETY",
+        "purpose": "Warning / auto-land voltage",
+        "typical_range": "LiPo 6S: 20.4 / 19.8 | Li-ion 6S: 18.6 / 17.4",
+        "notes": "LiPo: 3.4/3.3 V per cell. Li-ion: 3.1/2.9 V per cell."
+      },
+      {
+        "param": "BATT_FS_LOW_ACT / FS_CRT_ACT",
+        "badge": "FAILSAFE",
+        "purpose": "Action on low / critical voltage",
+        "typical_range": "0-5",
+        "notes": "0 = none | 1 = land | 2 = RTL | 3 = SmartRTL | 4 = SmartRTL-or-Land | 5 = Terminate"
+      }
+    ],
+    "failsafe_and_safety": [
+      {
+        "param": "ARMING_CHECK",
+        "badge": "CRITICAL",
+        "purpose": "Pre-arm checks bitmask",
+        "typical_range": "1 (all checks)",
+        "notes": "Disabling checks ships broken hardware into the sky. Use 1 = all."
+      },
+      {
+        "param": "FENCE_ENABLE / TYPE / RADIUS / ALT_MAX",
+        "badge": "GEO",
+        "purpose": "Geofence config",
+        "typical_range": "ENABLE=1 ; TYPE=7 (alt+circle+poly) ; RADIUS=300m ; ALT_MAX=120m",
+        "notes": "Typical recreational defaults. Tune to mission."
+      },
+      {
+        "param": "FS_THR_ENABLE / FS_EKF_ACTION",
+        "badge": "FAILSAFE",
+        "purpose": "Throttle failsafe + EKF failsafe",
+        "typical_range": "FS_THR_ENABLE=1 (RTL on RC loss) ; FS_EKF_ACTION=1 (land on EKF failure)",
+        "notes": "Test before flying out of sight."
+      },
+      {
+        "param": "RTL_ALT / RTL_ALT_FINAL",
+        "badge": "NAV",
+        "purpose": "Return-to-launch cruise altitude",
+        "typical_range": "3000 cm (30 m)",
+        "notes": "Value in cm. Must clear tree line for the flying area."
+      },
+      {
+        "param": "PILOT_SPEED_UP / PILOT_SPEED_DN",
+        "badge": "RESP",
+        "purpose": "AltHold climb / descend rate",
+        "typical_range": "Default 250 / 150 cm/s",
+        "notes": "If set to 100 as in referenced crash log, drone can barely descend even at min throttle."
+      }
+    ]
+  }
+}

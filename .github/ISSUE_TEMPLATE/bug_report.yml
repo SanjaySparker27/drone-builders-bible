@@ -1,0 +1,95 @@
+name: Bug report
+description: Report a defect in drone-calc or the static site
+title: "[bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a bug. Please fill out as much as
+        you can — it makes triage dramatically faster.
+
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Affected surface
+      description: Which part of the project is this about?
+      options:
+        - drone-calc (Python library)
+        - Static site (index.html / assets)
+        - Both
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: package-version
+    attributes:
+      label: drone-calc version
+      description: "Output of `pip show drone-calc` or the `__version__` field. Leave blank if this is a static-site-only bug."
+      placeholder: "0.1.0"
+    validations:
+      required: false
+
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version
+      description: "Output of `python --version`."
+      placeholder: "3.12.3"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - Other / multiple
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-you-did
+    attributes:
+      label: What you did
+      description: Steps to reproduce. A minimal code snippet or URL is gold.
+      placeholder: |
+        1. Ran `...`
+        2. Clicked `...`
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected to happen
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What actually happened
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / tracebacks / screenshots
+      description: Paste relevant output. Will be auto-formatted as a code block.
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+    validations:
+      required: false

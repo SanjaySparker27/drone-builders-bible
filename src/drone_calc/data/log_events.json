@@ -1,0 +1,72 @@
+{
+  "source": "index.html.original lines 1837-1902 (Log Analysis & Troubleshooting)",
+  "ardupilot_event_ids": [
+    { "code": 10, "event": "ARMED" },
+    { "code": 11, "event": "DISARMED" },
+    { "code": 15, "event": "TAKEOFF / LAND_COMPLETE" },
+    { "code": 17, "event": "LAND_COMPLETE_MAYBE" },
+    { "code": 18, "event": "LAND_COMPLETE" },
+    { "code": 28, "event": "NOT_LANDED (takeoff detected)" },
+    { "code": 54, "event": "EKF FAILSAFE" },
+    { "code": 56, "event": "EKF FAILSAFE RESOLVED" },
+    { "code": 57, "event": "EKF RESET" },
+    { "code": 62, "event": "PARAMETER CHANGE" }
+  ],
+  "event_ids_note": "Source table is the ArduPilot EV message Event IDs displayed on the page; it is a curated subset, not the full ArduPilot catalogue.",
+  "key_log_messages": [
+    { "message": "CTUN", "description": "Throttle Input (ThI), Output (ThO), Hover (ThH), Altitude (Alt), Climb Rate (CRt) — main diagnosis for throttle/altitude issues." },
+    { "message": "RATE", "description": "Rate controller desired vs actual. Oscillations show up as saw-tooth in RDES vs R." },
+    { "message": "ATT",  "description": "Attitude: Roll/Pitch/Yaw desired vs actual. Big deltas = loss of control." },
+    { "message": "IMU",  "description": "Raw gyro/accel. Look for clipping, temperature drift." },
+    { "message": "VIBE", "description": "Vibration levels X/Y/Z. Target < 30, warn > 45, critical > 60 m/s^2." },
+    { "message": "POWR", "description": "Power rail voltages (Vcc, Vservo). Brownouts show here." },
+    { "message": "BAT",  "description": "Battery V, I, remaining. Look for sudden V sag (under-rated pack)." },
+    { "message": "RCIN", "description": "RC input channels. Diagnose RC loss or bad stick calibration." },
+    { "message": "RCOU", "description": "Motor outputs. Unbalanced = mechanical issue (bent prop, loose motor)." },
+    { "message": "ESC",  "description": "Per-ESC RPM, temp, current (needs bidirectional DShot)." },
+    { "message": "MSG",  "description": "Text messages from firmware. Warnings, errors, param changes." }
+  ],
+  "vibe_thresholds_m_s2": {
+    "target_max": 30,
+    "warn_above": 45,
+    "critical_above": 60
+  },
+  "tools": [
+    {
+      "name": "ArduPilot Filter Review Tool",
+      "url": "https://firmware.ardupilot.org/Tools/WebTools/FilterReview/",
+      "use": "FFT analysis of gyro noise, notch filter recommendations"
+    },
+    {
+      "name": "PlotJuggler",
+      "url": "https://plotjuggler.io/",
+      "use": "Open-source log plotter; handles both .bin and .ulg"
+    },
+    {
+      "name": "Flight Review (PX4)",
+      "url": "https://logs.px4.io/",
+      "use": "Upload .ulg for automated analysis + hover throttle detection"
+    },
+    {
+      "name": "UAV Log Viewer",
+      "url": "https://plot.dronee.aero/",
+      "use": "Browser-based MAVLink log viewer (ArduPilot)"
+    },
+    {
+      "name": "Methodic Configurator",
+      "url": "https://ardupilot.github.io/MethodicConfigurator/",
+      "use": "Guided step-by-step tuning for ArduPilot"
+    },
+    {
+      "name": "MAVExplorer",
+      "url": null,
+      "use": "CLI from pymavlink; scripts your own analysis"
+    }
+  ],
+  "post_crash_debug_workflow": [
+    "Pull log immediately (don't fly again).",
+    "Check last RCIN, CTUN, ATT, MODE messages before crash.",
+    "Correlate timestamps to reconstruct: what command was issued, what did FC output, what did airframe actually do?",
+    "Common crashes: MOT_THST_HOVER wrong (rocket on takeoff), failed EKF, mechanical (log often shows one ESC at max with others falling), battery sag, pilot induced oscillation."
+  ]
+}

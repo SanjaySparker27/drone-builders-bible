@@ -1,0 +1,39 @@
+{
+  "source": "index.html.original lines 858-927 (Propeller Selection)",
+  "naming_decoder": {
+    "example": "5147-3",
+    "parts": [
+      { "token": "51", "meaning": "5.1\" diameter" },
+      { "token": "47", "meaning": "4.7\" pitch (theoretical forward travel per rotation)" },
+      { "token": "-3", "meaning": "3 blades" }
+    ],
+    "alternate_notation": {
+      "example": "5x4.3x3",
+      "meaning": "5\" diameter x 4.3\" pitch x 3 blades"
+    },
+    "pitch_ratio": {
+      "definition": "pitch / diameter",
+      "speed_prop": ">1.0",
+      "torque_or_thrust_prop": "<0.7"
+    }
+  },
+  "blade_count_tradeoffs": [
+    { "blade_count": 2, "label": "2-blade", "verdict": "Most efficient, quieter", "tone": "good" },
+    { "blade_count": 3, "label": "3-blade", "verdict": "Best compromise (default)", "tone": "accent" },
+    { "blade_count": 4, "label": "4-blade", "verdict": "More grip, noisier, higher current", "tone": "warn" },
+    { "blade_count": 5, "label": "5-blade+", "verdict": "Specialty; worst efficiency", "tone": "err" }
+  ],
+  "thrust_expo_table": [
+    { "prop_size": "3\"",     "typical_pitch": "2.0-3.0", "blade_count": "3-blade",   "hover_thrust_per_motor_g": "90-160",    "thst_expo": 0.50, "notes": "Use triblade for ducted cinewhoops" },
+    { "prop_size": "4\"",     "typical_pitch": "2.5-4.0", "blade_count": "2-3 blade", "hover_thrust_per_motor_g": "180-280",   "thst_expo": 0.55, "notes": "Transition size; test both blade counts" },
+    { "prop_size": "5\"",     "typical_pitch": "4.0-5.1", "blade_count": "3-blade",   "hover_thrust_per_motor_g": "300-500",   "thst_expo": 0.55, "notes": "Most documented size; reference build" },
+    { "prop_size": "6\"",     "typical_pitch": "4.0-4.5", "blade_count": "2-3 blade", "hover_thrust_per_motor_g": "450-650",   "thst_expo": 0.60, "notes": "Biblade = LR efficiency king" },
+    { "prop_size": "7\"",     "typical_pitch": "3.5-4.3", "blade_count": "2-3 blade", "hover_thrust_per_motor_g": "600-900",   "thst_expo": 0.62, "notes": "Biblade preferred for range" },
+    { "prop_size": "8\"",     "typical_pitch": "3.5-4.5", "blade_count": "2-3 blade", "hover_thrust_per_motor_g": "800-1200",  "thst_expo": 0.65, "notes": "Heavy hauling territory" },
+    { "prop_size": "10\"",    "typical_pitch": "4.5-6.0", "blade_count": "2-blade",   "hover_thrust_per_motor_g": "1200-1800", "thst_expo": 0.68, "notes": "Cine CF props; T-Motor/DJI standard" },
+    { "prop_size": "13-15\"", "typical_pitch": "4.5-5.5", "blade_count": "2-blade",   "hover_thrust_per_motor_g": "2000-4000", "thst_expo": 0.72, "notes": "Folding CF for portability" },
+    { "prop_size": "17-18\"", "typical_pitch": "5.5-6.0", "blade_count": "2-blade",   "hover_thrust_per_motor_g": "4000-7000", "thst_expo": 0.74, "notes": "Only CF/carbon-hybrid" },
+    { "prop_size": "22\"+",   "typical_pitch": "6.0-8.0", "blade_count": "2-blade",   "hover_thrust_per_motor_g": "8000+",     "thst_expo": 0.75, "notes": "CF; bench-test mandatory" }
+  ],
+  "thrust_expo_warning": "THST_EXPO compensates for the non-linear relationship between throttle command and actual thrust. Motors deliver more %thrust-per-%throttle near hover than at low/high throttle. Wrong expo = oscillations at certain stick positions. Manufacturer data is usually wrong; use a thrust stand if possible."
+}

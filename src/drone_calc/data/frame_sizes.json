@@ -1,0 +1,153 @@
+{
+  "source": "index.html.original lines 713-858 (Frame Size Matrix)",
+  "notes": [
+    "Size expressed colloquially by prop inch OR by motor-to-motor diagonal in mm for X-quads.",
+    "Kv range column in the HTML mixes 4S (for 3\"/4\"/5\") and 6S (everything else); we capture both where present.",
+    "Flight-time / top-speed / payload are approximate ranges for typical builds in that class."
+  ],
+  "twr_rules_of_thumb": {
+    "racing": ">=7:1",
+    "fpv_freestyle": ">=5:1",
+    "long_range_cruise": "2.5-3:1",
+    "cinema_heavy_lift": "1.8-2.2:1",
+    "minimum_safe": "1.8:1",
+    "below_minimum_note": "Below 1.8:1 the aircraft cannot recover from descent-induced vortex ring state."
+  },
+  "rows": [
+    {
+      "size_inch": "3",
+      "wheelbase_mm_range": "130",
+      "typical_auw_g": "<250",
+      "motor_stator": "1404-1606",
+      "kv_range_4s": "3000-4500",
+      "kv_range_6s": null,
+      "battery": "4S 650-850mAh",
+      "use_case": "Cinewhoop / indoor",
+      "flight_time_min": "4-6",
+      "max_speed_kmh": 80,
+      "payload_g": "30g (GoPro Nano)"
+    },
+    {
+      "size_inch": "4",
+      "wheelbase_mm_range": "175",
+      "typical_auw_g": "250-400",
+      "motor_stator": "1606-1806",
+      "kv_range_4s": "2700-3600",
+      "kv_range_6s": "2700-3600",
+      "battery": "4S 850-1300mAh",
+      "use_case": "Freestyle / LR light",
+      "flight_time_min": "5-8",
+      "max_speed_kmh": 130,
+      "payload_g": "50g"
+    },
+    {
+      "size_inch": "5",
+      "wheelbase_mm_range": "220",
+      "typical_auw_g": "400-700",
+      "motor_stator": "2207-2306",
+      "kv_range_4s": "1800-2750",
+      "kv_range_6s": "1800-2750",
+      "battery": "6S 1050-1300mAh",
+      "use_case": "Racing / freestyle",
+      "flight_time_min": "4-7",
+      "max_speed_kmh": 180,
+      "max_speed_note": "180+ km/h",
+      "payload_g": "100g"
+    },
+    {
+      "size_inch": "6",
+      "wheelbase_mm_range": "250",
+      "typical_auw_g": "500-900",
+      "motor_stator": "2306-2407",
+      "kv_range_4s": null,
+      "kv_range_6s": "1700-2400",
+      "battery": "6S 1300-1800mAh",
+      "use_case": "Long-range FPV",
+      "flight_time_min": "10-18",
+      "max_speed_kmh": 140,
+      "payload_g": "150g (HD cam)"
+    },
+    {
+      "size_inch": "7",
+      "wheelbase_mm_range": "295",
+      "typical_auw_g": "700-1100",
+      "motor_stator": "2806-2807",
+      "kv_range_4s": null,
+      "kv_range_6s": "1300-1700",
+      "battery": "6S 1800-3000mAh",
+      "use_case": "Long-range / mapping",
+      "flight_time_min": "15-30",
+      "max_speed_kmh": 130,
+      "payload_g": "250g"
+    },
+    {
+      "size_inch": "8",
+      "wheelbase_mm_range": "360",
+      "typical_auw_g": "900-1500",
+      "motor_stator": "2807-3115",
+      "kv_range_4s": null,
+      "kv_range_6s": "1100-1500",
+      "battery": "6S 3000-5000mAh",
+      "use_case": "Heavy-LR / research",
+      "flight_time_min": "25-40",
+      "max_speed_kmh": 110,
+      "payload_g": "400g"
+    },
+    {
+      "size_inch": "10",
+      "wheelbase_mm_range": "450",
+      "typical_auw_g": "1500-2500",
+      "motor_stator": "3510-4108",
+      "kv_range_4s": null,
+      "kv_range_6s": "380-700",
+      "kv_range_note": "6S or 12S",
+      "battery": "6S-12S 6000-10000mAh",
+      "use_case": "Cinema / survey",
+      "flight_time_min": "25-40",
+      "max_speed_kmh": 80,
+      "payload_g": "800g"
+    },
+    {
+      "size_inch": "13-15",
+      "wheelbase_mm_range": "650",
+      "typical_auw_g": "2500-5000",
+      "motor_stator": "4114-5008",
+      "kv_range_4s": null,
+      "kv_range_6s": "300-500",
+      "kv_range_note": "6S to 12S",
+      "battery": "6S-12S 10000-22000mAh",
+      "use_case": "Pro cine / ag-spray light",
+      "flight_time_min": "30-50",
+      "max_speed_kmh": 60,
+      "payload_g": "2000-3000g"
+    },
+    {
+      "size_inch": "17-18",
+      "wheelbase_mm_range": "900",
+      "typical_auw_g": "5000-10000",
+      "motor_stator": "5010-6010",
+      "kv_range_4s": null,
+      "kv_range_6s": null,
+      "kv_range_12s": "170-400",
+      "battery": "12S 16000-30000mAh",
+      "use_case": "Heavy-lift / delivery",
+      "flight_time_min": "30-60",
+      "max_speed_kmh": 50,
+      "payload_g": "5000-8000g"
+    },
+    {
+      "size_inch": "22-30",
+      "wheelbase_mm_range": "1200-1800",
+      "typical_auw_g": "10000-25000+",
+      "motor_stator": "6012-9225",
+      "kv_range_4s": null,
+      "kv_range_6s": null,
+      "kv_range_12s_24s": "70-180",
+      "battery": "12S-24S 22-44Ah",
+      "use_case": "Agriculture / heavy-lift",
+      "flight_time_min": "15-30",
+      "max_speed_kmh": 40,
+      "payload_g": "10000-25000g"
+    }
+  ]
+}

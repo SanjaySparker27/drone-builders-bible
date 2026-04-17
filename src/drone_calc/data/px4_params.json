@@ -1,0 +1,166 @@
+{
+  "source": "index.html.original lines 1720-1771 (PX4 Parameter Equivalents)",
+  "firmware_target": "PX4 v1.14+",
+  "notes": [
+    "Many PX4 params use a different scale vs ArduPilot (e.g., THR_MDL_FAC 0.3-0.5 vs MOT_THST_EXPO 0.5-0.75 for the same physical curve).",
+    "PX4 SoC thresholds (BAT_LOW_THR / BAT_CRIT_THR) are percentages, not voltages like ArduPilot's BATT_LOW_VOLT / BATT_CRT_VOLT.",
+    "PX4 has a built-in auto-tuner (QGroundControl -> Vehicle Setup -> PID Tuning -> Start autotune)."
+  ],
+  "mapping": [
+    {
+      "ardupilot": "FRAME_CLASS",
+      "px4": "CA_AIRFRAME + SYS_AUTOSTART",
+      "purpose": "Airframe selection",
+      "typical_range": "Quad X -> 4001",
+      "notes": "PX4 uses airframe ID codes via SYS_AUTOSTART."
+    },
+    {
+      "ardupilot": "MOT_PWM_TYPE",
+      "px4": "DSHOT_CONFIG",
+      "purpose": "ESC protocol",
+      "typical_range": "300 (DShot300)",
+      "notes": null
+    },
+    {
+      "ardupilot": "MOT_THST_HOVER",
+      "px4": "MPC_THR_HOVER",
+      "purpose": "Hover throttle ratio",
+      "typical_range": "0.2-0.5 (auto-learned)",
+      "notes": null
+    },
+    {
+      "ardupilot": "MOT_THST_EXPO",
+      "px4": "THR_MDL_FAC",
+      "purpose": "Thrust-curve expo (0-1)",
+      "typical_range": "0.3-0.5 (rescaled vs ArduPilot)",
+      "notes": "Same physical curve as ArduPilot's MOT_THST_EXPO but different numeric parameterization."
+    },
+    {
+      "ardupilot": "MOT_SPIN_MIN",
+      "px4": "MPC_MANTHR_MIN",
+      "purpose": "Min manual throttle",
+      "typical_range": "0.08",
+      "notes": null
+    },
+    {
+      "ardupilot": "MOT_SPIN_MAX",
+      "px4": "PWM_MAIN_MAX",
+      "purpose": "Max PWM out",
+      "typical_range": "2000 us",
+      "notes": null
+    },
+    {
+      "ardupilot": "ATC_RAT_RLL_P",
+      "px4": "MC_ROLLRATE_P",
+      "purpose": "Rate P gain",
+      "typical_range": "0.12-0.20",
+      "notes": null
+    },
+    {
+      "ardupilot": "ATC_RAT_RLL_I",
+      "px4": "MC_ROLLRATE_I",
+      "purpose": "Rate I gain",
+      "typical_range": "0.1-0.25",
+      "notes": null
+    },
+    {
+      "ardupilot": "ATC_RAT_RLL_D",
+      "px4": "MC_ROLLRATE_D",
+      "purpose": "Rate D gain",
+      "typical_range": "0.001-0.006",
+      "notes": null
+    },
+    {
+      "ardupilot": "ATC_ANG_RLL_P",
+      "px4": "MC_ROLL_P",
+      "purpose": "Angle P gain",
+      "typical_range": "6.0-7.0",
+      "notes": null
+    },
+    {
+      "ardupilot": "INS_GYRO_FILTER",
+      "px4": "IMU_GYRO_CUTOFF",
+      "purpose": "Gyro low-pass (Hz)",
+      "typical_range": "30 (large) to 100 (small)",
+      "notes": null
+    },
+    {
+      "ardupilot": "INS_HNTCH_ENABLE",
+      "px4": "IMU_GYRO_NF_FREQ + IMU_GYRO_NF_BW",
+      "purpose": "Static notch filter",
+      "typical_range": "Frequency from FFT",
+      "notes": null
+    },
+    {
+      "ardupilot": "INS_HNTCH_MODE (RPM)",
+      "px4": "IMU_GYRO_DYN_NOTCH + ESC_RPM",
+      "purpose": "Dynamic RPM notch",
+      "typical_range": "Enable with bidirectional DShot",
+      "notes": null
+    },
+    {
+      "ardupilot": "BATT_MONITOR",
+      "px4": "BAT1_SOURCE + BAT_N_CELLS",
+      "purpose": "Battery source config",
+      "typical_range": "0 = Power module",
+      "notes": null
+    },
+    {
+      "ardupilot": "BATT_CAPACITY",
+      "px4": "BAT1_CAPACITY",
+      "purpose": "Pack capacity (mAh)",
+      "typical_range": "Matches pack",
+      "notes": null
+    },
+    {
+      "ardupilot": "BATT_LOW_VOLT (per cell)",
+      "px4": "BAT_LOW_THR",
+      "purpose": "Low-voltage threshold",
+      "typical_range": "0.15 (15% SoC)",
+      "notes": "PX4 expresses threshold as SoC fraction, not volts."
+    },
+    {
+      "ardupilot": "BATT_CRT_VOLT (per cell)",
+      "px4": "BAT_CRIT_THR",
+      "purpose": "Critical-voltage threshold",
+      "typical_range": "0.07 (7% SoC)",
+      "notes": "PX4 expresses threshold as SoC fraction, not volts."
+    },
+    {
+      "ardupilot": "ARMING_CHECK",
+      "px4": "COM_ARM_*",
+      "purpose": "Individual arm checks",
+      "typical_range": "Enable all",
+      "notes": "PX4 splits each check into its own COM_ARM_* param."
+    },
+    {
+      "ardupilot": "FENCE_*",
+      "px4": "GF_* / GF_ACTION",
+      "purpose": "Geofence config",
+      "typical_range": "RTL action",
+      "notes": null
+    },
+    {
+      "ardupilot": "RTL_ALT",
+      "px4": "RTL_RETURN_ALT",
+      "purpose": "RTL cruise altitude",
+      "typical_range": "30-60 m",
+      "notes": null
+    },
+    {
+      "ardupilot": "PILOT_SPEED_UP",
+      "px4": "MPC_Z_VEL_MAX_UP",
+      "purpose": "Max climb rate",
+      "typical_range": "2.5 m/s",
+      "notes": null
+    },
+    {
+      "ardupilot": "PILOT_SPEED_DN",
+      "px4": "MPC_Z_VEL_MAX_DN",
+      "purpose": "Max descent rate",
+      "typical_range": "1.5 m/s",
+      "notes": null
+    }
+  ],
+  "auto_tune_workflow": "PX4 includes a built-in auto-tuner accessed via QGroundControl -> Vehicle Setup -> PID Tuning -> 'Start autotune'. Runs step inputs on each axis and optimizes gains. Available on MC_* axes. Similar to ArduPilot's Quicktune Lua script."
+}

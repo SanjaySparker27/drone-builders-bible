@@ -1,0 +1,96 @@
+# Release pipeline: build sdist+wheel, publish to PyPI via OIDC Trusted Publisher,
+# and cut a GitHub Release with auto-generated notes.
+#
+# MANUAL SETUP REQUIRED before this workflow can publish:
+#   1. Register a PyPI Trusted Publisher for this repo:
+#        https://docs.pypi.org/trusted-publishers/
+#      Use these fields exactly:
+#        - PyPI Project Name:     drone-calc
+#        - Owner:                 SanjaySparker27
+#        - Repository name:       drone-builders-bible
+#        - Workflow filename:     release.yml
+#        - Environment name:      pypi
+#   2. Create a GitHub Environment named `pypi` (Settings -> Environments ->
+#      New environment). Optionally add required reviewers for extra safety.
+#   3. Once (1) and (2) are done, enable the commented-out tag trigger below
+#      so `git tag vX.Y.Z && git push --tags` cuts a release automatically.
+#
+# Until then this workflow is manual-only (workflow_dispatch).
+name: Release
+
+on:
+  workflow_dispatch:
+  # Enable after the PyPI Trusted Publisher is registered (see note above):
+  # push:
+  #   tags:
+  #     - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build sdist + wheel
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install build tooling
+        run: pip install --upgrade build
+
+      - name: Build distributions
+        run: python -m build
+
+      - name: Upload dist/ as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish to PyPI (OIDC)
+    needs: build
+    runs-on: ubuntu-latest
+    # The `pypi` environment must be registered as a Trusted Publisher on PyPI.
+    # Docs: https://docs.pypi.org/trusted-publishers/
+    environment:
+      name: pypi
+      url: https://pypi.org/project/drone-calc/
+    permissions:
+      id-token: write
+    steps:
+      - name: Download dist/
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+  github-release:
+    name: Create GitHub Release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download dist/
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: dist/*

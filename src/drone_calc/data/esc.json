@@ -1,0 +1,94 @@
+{
+  "source": "index.html.original lines 1076-1135 (ESC Sizing & Protocols)",
+  "sizing_rules": {
+    "single_esc": {
+      "formula": "ESC_A >= motor_max_burst_A * 1.3",
+      "description": "Per-motor ESC: at least 30% headroom above the motor's max burst current."
+    },
+    "four_in_one": {
+      "formula": "ESC_A >= 4 * motor_cont_A * 1.2",
+      "description": "4-in-1 ESC aggregate: at least 20% headroom above four motors' continuous draw."
+    },
+    "example": {
+      "motor": "2807 @ 50A burst",
+      "min_esc_a": 65,
+      "calc": "50 * 1.3 = 65A",
+      "recommendation": "Use 70A or 80A 4-in-1."
+    }
+  },
+  "firmware_options": [
+    { "name": "AM32",       "status": "open source, preferred 2025+" },
+    { "name": "BLHeli_32",  "status": "legacy, closed, end-of-life" },
+    { "name": "BLHeli_S",   "status": "8-bit, budget boards only" },
+    { "name": "Bluejay",    "status": "open fork of BLHeli_S" },
+    { "name": "SimonK",     "status": "deprecated" }
+  ],
+  "protocols": [
+    {
+      "name": "PWM",
+      "speed_label": "Slow (490Hz)",
+      "update_rate_hz": 490,
+      "bidir_support": false,
+      "bidir_note": null,
+      "esc_calibration": true,
+      "use_when": "Legacy only",
+      "tone": "err"
+    },
+    {
+      "name": "OneShot125",
+      "speed_label": "4kHz",
+      "update_rate_hz": 4000,
+      "bidir_support": false,
+      "bidir_note": null,
+      "esc_calibration": true,
+      "use_when": "Older boards",
+      "tone": "warn"
+    },
+    {
+      "name": "DShot150",
+      "speed_label": "Slow digital",
+      "update_rate_hz": null,
+      "update_rate_note": "150 kbps signal bitrate",
+      "bidir_support": true,
+      "bidir_note": "Yes* (limited FC support)",
+      "esc_calibration": false,
+      "use_when": "F1/F3 FC only",
+      "tone": "warn"
+    },
+    {
+      "name": "DShot300",
+      "speed_label": "Medium digital",
+      "update_rate_hz": null,
+      "update_rate_note": "300 kbps signal bitrate",
+      "bidir_support": true,
+      "esc_calibration": false,
+      "use_when": "SAFE DEFAULT for all modern builds",
+      "tone": "good"
+    },
+    {
+      "name": "DShot600",
+      "speed_label": "Fast digital",
+      "update_rate_hz": null,
+      "update_rate_note": "600 kbps signal bitrate",
+      "bidir_support": true,
+      "esc_calibration": false,
+      "use_when": "F7/H7 with short ESC wires",
+      "tone": "good"
+    },
+    {
+      "name": "DShot1200",
+      "speed_label": "Fastest",
+      "update_rate_hz": null,
+      "update_rate_note": "1200 kbps signal bitrate",
+      "bidir_support": true,
+      "esc_calibration": false,
+      "use_when": "Only H7+ with very short wires",
+      "tone": "warn"
+    }
+  ],
+  "bidir_dshot_note": {
+    "benefit": "RPM telemetry back to FC unlocks RPM-based harmonic notch filters (biggest modern tuning upgrade).",
+    "ardupilot_enable": "SERVO_BLH_BDMASK = 15 (bidir on outputs 1-4)",
+    "px4_enable": "DShot + ESC_RPM"
+  }
+}

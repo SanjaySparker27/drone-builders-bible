@@ -1,0 +1,75 @@
+{
+  "source": "index.html.original lines 989-1075 (Battery Chemistry, Sizing, C-Rating)",
+  "chemistries": [
+    {
+      "name": "LiPo",
+      "tag": "STD",
+      "nominal_v": 3.7,
+      "full_v": 4.2,
+      "min_v": 3.3,
+      "typical_c_rating": "80-150C",
+      "energy_density_wh_per_kg": "150-200",
+      "lifespan_cycles": "150-300",
+      "best_use": "FPV & mid-size",
+      "notes": "Most used for FPV and mid-size; high discharge C."
+    },
+    {
+      "name": "Li-ion",
+      "tag": "LR",
+      "nominal_v_range": "3.6-3.7",
+      "full_v": 4.2,
+      "min_v": null,
+      "typical_c_rating": "2-10C",
+      "energy_density_wh_per_kg": "230-290",
+      "lifespan_cycles": "500-1000",
+      "best_use": "Long-range only",
+      "example_cells": ["Molicel P42A", "Molicel P45B", "Samsung 50S"],
+      "notes": "Low C; long-range only."
+    },
+    {
+      "name": "Li-HV",
+      "tag": "HV",
+      "nominal_v": 3.8,
+      "full_v": 4.35,
+      "min_v": 3.3,
+      "typical_c_rating": null,
+      "energy_density_wh_per_kg": null,
+      "lifespan_cycles": null,
+      "best_use": "Like LiPo but ~5% more energy",
+      "notes": "Needs HV-capable charger. Otherwise behaves like LiPo. Energy density note: ~5% more than standard LiPo."
+    }
+  ],
+  "c_rating": {
+    "formula": "Max continuous current (A) = Capacity (Ah) x C-rating",
+    "formula_example": "1500mAh x 80C = 120A continuous",
+    "reality_warnings": [
+      "Marketing C-ratings are often 2-3x inflated.",
+      "Real-world continuous = advertised C x ~0.4 to 0.6",
+      "Burst C = advertised x ~0.7"
+    ]
+  },
+  "recommended_battery_by_prop": [
+    { "prop_size": "3\"",          "recommended_chemistry": "LiPo",              "typical_capacity": "450-850 mAh",                                "cells_s": "3S-4S",      "min_c_rating": "70C",            "weight_g": "55-90",    "est_flight_time_min": "4-6" },
+    { "prop_size": "4\"",          "recommended_chemistry": "LiPo",              "typical_capacity": "850-1300 mAh",                               "cells_s": "4S-6S",      "min_c_rating": "70C",            "weight_g": "90-160",   "est_flight_time_min": "5-8" },
+    { "prop_size": "5\" freestyle","recommended_chemistry": "LiPo",              "typical_capacity": "1050-1500 mAh",                              "cells_s": "6S",         "min_c_rating": "75C",            "weight_g": "180-240",  "est_flight_time_min": "4-7" },
+    { "prop_size": "6\" LR",       "recommended_chemistry": "LiPo or Li-ion",    "typical_capacity": "1300-1800 mAh LiPo / 2500-4000 Li-ion",       "cells_s": "6S",         "min_c_rating": "40C LiPo / 2C Li-ion", "weight_g": "200-400",  "est_flight_time_min": "10-25" },
+    { "prop_size": "7\" LR",       "recommended_chemistry": "Li-ion",            "typical_capacity": "3000-5000 mAh",                              "cells_s": "6S (2P-4P)", "min_c_rating": "2-5C",           "weight_g": "400-650",  "est_flight_time_min": "25-45" },
+    { "prop_size": "8\" LR",       "recommended_chemistry": "Li-ion",            "typical_capacity": "5000-8000 mAh",                              "cells_s": "6S (4P-6P)", "min_c_rating": "2-5C",           "weight_g": "600-1000", "est_flight_time_min": "30-60" },
+    { "prop_size": "10\" cine",    "recommended_chemistry": "LiPo / Li-ion",     "typical_capacity": "6000-10000 mAh",                             "cells_s": "6S-12S",     "min_c_rating": "25C+ LiPo",      "weight_g": "600-1500", "est_flight_time_min": "15-30" },
+    { "prop_size": "13-15\"",      "recommended_chemistry": "Li-ion / LiPo",     "typical_capacity": "10-22 Ah",                                   "cells_s": "6S-12S",     "min_c_rating": "15-25C",         "weight_g": "1500-4000","est_flight_time_min": "25-50" },
+    { "prop_size": "17\"+ heavy",  "recommended_chemistry": "Li-ion / LiPo TP",  "typical_capacity": "16-44 Ah",                                   "cells_s": "12S",        "min_c_rating": "15-25C",         "weight_g": "4000-10000","est_flight_time_min": "20-60" }
+  ],
+  "battery_to_auw_ratio_rule": {
+    "label": "The 50% Rule",
+    "recommendation_pct_of_auw": "30-50",
+    "optimum_pct_of_auw": "~40",
+    "notes": "On LR builds, flight time vs battery mass curve peaks and flattens around 40% of AUW. More = diminishing returns. Less = suboptimal energy density."
+  },
+  "usable_capacity_default_pct": 80,
+  "usable_capacity_note": "Calculators default to 80% usable; reserve 25-30% for descent + loiter + safety.",
+  "sag_warnings": [
+    "Under-rated packs sag under load and can crash the aircraft mid-flight (BAT log shows sudden V drop).",
+    "Burst > advertised * 0.7 can damage cells and trip failsafes.",
+    "Li-ion has flatter voltage curve; coulomb counting (BATT_MONITOR=4) is preferred over pure voltage SoC."
+  ]
+}
